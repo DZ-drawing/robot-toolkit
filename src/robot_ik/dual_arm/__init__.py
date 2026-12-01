@@ -1,0 +1,17 @@
+"""Dual-arm coordination: master-slave transfer planning over a closed chain.
+
+Modules:
+    model       — DualArmModel: two arms in one world frame
+    constraint  — ClosedChainConstraint: grip math + relative-pose error
+    controller  — MasterSlaveController: object-frame transfer planning
+    collision   — cross-arm collision checking
+
+Author: Danny Zeng
+License: MIT
+"""
+
+from robot_ik.dual_arm.model import DualArmModel
+
+__all__ = [
+    "DualArmModel",
+]

@@ -10,6 +10,7 @@ from robot_ik.collision import (
     CollisionResult,
     Sphere,
 )
+from robot_ik.dual_arm import DualArmModel
 from robot_ik.dynamics import (
     DynamicsSolver,
     LinkInertia,
@@ -63,6 +64,7 @@ except (ImportError, ModuleNotFoundError):
 
 __version__ = "0.4.0"
 __all__ = [
+    "DualArmModel",
     "DHParam",
     "RobotModel",
     "dh_transform",

@@ -138,12 +138,18 @@ def distance_sphere_to_sphere(s1: Sphere, s2: Sphere) -> float:
     return center_dist - s1.radius - s2.radius
 
 
+def _capsule_endpoints_world(capsule: Capsule) -> tuple[np.ndarray, np.ndarray]:
+    """Capsule segment endpoints in world frame (pose applied)."""
+    R = capsule.pose[:3, :3]
+    t = capsule.pose[:3, 3]
+    return R @ capsule.p1 + t, R @ capsule.p2 + t
+
+
 def distance_sphere_to_capsule(sphere: Sphere, capsule: Capsule) -> float:
     """Distance between sphere and capsule."""
     # Closest point on capsule line segment to sphere center
     sphere_center = sphere.pose[:3, 3]
-    p1 = capsule.p1
-    p2 = capsule.p2
+    p1, p2 = _capsule_endpoints_world(capsule)
 
     # Project sphere center onto line
     v = p2 - p1
@@ -161,9 +167,9 @@ def distance_sphere_to_capsule(sphere: Sphere, capsule: Capsule) -> float:
 
 def distance_capsule_to_capsule(c1: Capsule, c2: Capsule) -> float:
     """Distance between two capsules."""
-    # Closest points between two line segments
-    p1, p2 = c1.p1, c1.p2
-    p3, p4 = c2.p1, c2.p2
+    # Closest points between two line segments (endpoints in world frame)
+    p1, p2 = _capsule_endpoints_world(c1)
+    p3, p4 = _capsule_endpoints_world(c2)
 
     v1 = p2 - p1
     v2 = p4 - p3

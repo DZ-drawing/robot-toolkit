@@ -262,3 +262,28 @@ if __name__ == "__main__":
     test_contact_point_approximation()
 
     print("\n=== All 10 tests passed ===")
+
+
+def test_capsule_distance_honors_pose():
+    """Capsule pose must transform p1/p2 (latent bug: pose was ignored).
+
+    Two identical capsules, one translated +1 m in x via `pose` only.
+    """
+    c1 = Capsule(p1=np.zeros(3), p2=np.array([0.0, 0.0, 0.2]), radius=0.05)
+    c2 = Capsule(p1=np.zeros(3), p2=np.array([0.0, 0.0, 0.2]), radius=0.05)
+    c2.pose = c2.pose.copy()
+    c2.pose[:3, 3] = np.array([1.0, 0.0, 0.0])
+
+    d = distance_capsule_to_capsule(c1, c2)
+    assert abs(d - (1.0 - 0.05 - 0.05)) < 1e-9
+
+
+def test_sphere_capsule_distance_honors_capsule_pose():
+    """Sphere-capsule distance must transform the capsule by its pose."""
+    s = Sphere(radius=0.05)
+    c = Capsule(p1=np.zeros(3), p2=np.array([0.0, 0.0, 0.2]), radius=0.05)
+    c.pose = c.pose.copy()
+    c.pose[:3, 3] = np.array([0.5, 0.0, 0.0])
+
+    d = distance_sphere_to_capsule(s, c)
+    assert abs(d - (0.5 - 0.05 - 0.05)) < 1e-9

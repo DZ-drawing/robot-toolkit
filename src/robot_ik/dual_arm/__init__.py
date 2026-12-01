@@ -10,8 +10,10 @@ Author: Danny Zeng
 License: MIT
 """
 
+from robot_ik.dual_arm.constraint import ClosedChainConstraint
 from robot_ik.dual_arm.model import DualArmModel
 
 __all__ = [
+    "ClosedChainConstraint",
     "DualArmModel",
 ]

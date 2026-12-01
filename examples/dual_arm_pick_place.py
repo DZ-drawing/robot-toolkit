@@ -1,139 +1,131 @@
-"""
-Dual-Arm Pick and Place — Status: Draft
+"""Dual-Arm Pick-Carry-Place — object-frame master-slave demo.
 
-Coordinated dual-arm pick-and-place: two robots lift a shared object,
-transfer it to a new location, and place it down. Includes collision
-checking and trajectory synchronization.
+Two 6-DOF arms lift one rigid bar, carry it sideways, and set it down.
+The closed-chain constraint is enforced by construction: the object pose is
+planned (MasterSlaveController), each arm's IK target is derived from the
+fixed grip transforms (ClosedChainConstraint). Diagnostics: per-segment
+relative-pose error, IK status, and cross-arm/self collision at the goal.
 
-Modules used: ik_solver, trajectory, collision, path_planning
-Missing features:
-  - Closed-chain constraint solver (relative pose between grippers)
-  - Master-slave control framework
-  - Grasp force distribution
+Run: python examples/dual_arm_pick_place.py
+
+Author: Danny Zeng
+License: MIT
 """
 
 import numpy as np
-from robot_ik import six_dof_articulated, RobotModel
-from robot_ik.trajectory import waypoint_trajectory, trapezoidal_velocity_profile
-from robot_ik.collision import CollisionChecker, Capsule
-from robot_ik.path_planning import RRTStar, plan_path_rrt_star
+
+from robot_ik import (
+    Capsule,
+    ClosedChainConstraint,
+    CollisionChecker,
+    DualArmModel,
+    MasterSlaveController,
+    check_inter_arm_collision,
+    six_dof_articulated,
+)
 
 
-def setup_dual_arms(base_offset=1.5):
-    """Create two robot models with given base separation."""
-    arm1 = six_dof_articulated()
-    arm2 = six_dof_articulated()
-    arm2.base_tf[:3, 3] = [base_offset, 0, 0]
-    return arm1, arm2
+def frame_with_z_axis(pos, z_axis):
+    """4x4 transform at `pos` whose z-axis points along `z_axis`."""
+    z = np.asarray(z_axis, dtype=float)
+    z /= np.linalg.norm(z)
+    seed = np.array([1.0, 0.0, 0.0]) if abs(z[0]) < 0.9 else np.array([0.0, 1.0, 0.0])
+    y = np.cross(z, seed)
+    y /= np.linalg.norm(y)
+    x = np.cross(y, z)
+    T = np.eye(4)
+    T[:3, 0], T[:3, 1], T[:3, 2], T[:3, 3] = x, y, z, np.asarray(pos, dtype=float)
+    return T
 
 
-def compute_grasp_poses(pick_pos, place_pos, grip_width=0.15):
-    """Compute approach and grasp poses for both arms.
-
-    Each arm grasps one side of the object.
-    """
-    approach_height = 0.10  # 10cm above object
-
-    # Pick poses (approach from above)
-    pick_above = np.eye(4)
-    pick_above[:3, 3] = pick_pos + np.array([0, 0, approach_height])
-
-    pick_grasp_l = np.eye(4)
-    pick_grasp_l[:3, 3] = pick_pos + np.array([0, -grip_width / 2, 0])
-
-    pick_grasp_r = np.eye(4)
-    pick_grasp_r[:3, 3] = pick_pos + np.array([0, grip_width / 2, 0])
-
-    # Place poses
-    place_above = np.eye(4)
-    place_above[:3, 3] = place_pos + np.array([0, 0, approach_height])
-
-    place_release_l = np.eye(4)
-    place_release_l[:3, 3] = place_pos + np.array([0, -grip_width / 2, 0])
-
-    place_release_r = np.eye(4)
-    place_release_r[:3, 3] = place_pos + np.array([0, grip_width / 2, 0])
-
-    return {
-        "pick_above": pick_above,
-        "pick_grasp_l": pick_grasp_l,
-        "pick_grasp_r": pick_grasp_r,
-        "place_above": place_above,
-        "place_release_l": place_release_l,
-        "place_release_r": place_release_r,
-    }
-
-
-def plan_arm_trajectory(arm, waypoints, durations):
-    """Plan multi-waypoint trajectory for a single arm."""
-    all_q = []
-    for wp, dur in zip(waypoints, durations):
-        success, q, iters, _ = arm.ik_solve(wp, max_iterations=500)
-        if not success:
-            print(f"  IK failed for waypoint (error={_[-1]:.6f})")
-            all_q.append(np.zeros(6))  # fallback
-        else:
-            all_q.append(q)
-
-    # Interpolate between waypoints
-    # TODO: use waypoint_trajectory() with proper time alignment
-    # Currently just concatenating waypoints — needs smooth interpolation
-    return np.array(all_q)
-
-
-def check_collision_along_trajectory(collision_checker, arm, joint_trajectory):
-    """Check for collisions at each trajectory step."""
-    collisions = []
-    for i, q in enumerate(joint_trajectory):
-        transforms = arm.forward_kinematics_all(q)
-        # TODO: need link geometry models to check collision
-        # CollisionChecker currently works with pre-defined shapes
-        # Missing: automatic link shape extraction from RobotModel
-        pass
-    return collisions
+def build_arm_checker(arm, q_home, prefix, radius=0.04):
+    """One capsule per link: joint-to-joint segment in the link's local frame."""
+    checker = CollisionChecker()
+    _, Ts = arm.forward_kinematics(q_home, return_all=True)
+    for i in range(6):
+        # Segment from joint i's frame origin to joint i+1's, expressed in
+        # the frame attached to `link{i}` (= frame i+1).
+        p_from = (np.linalg.inv(Ts[i + 1]) @ Ts[i])[:3, 3]
+        checker.add_link_geometry(
+            f"{prefix}/link{i}",
+            Capsule(p1=np.asarray(p_from, dtype=float), p2=np.zeros(3), radius=radius),
+        )
+    return checker
 
 
 def main():
-    arm1, arm2 = setup_dual_arms(base_offset=1.5)
+    # Two identical arms facing each other over a shared workspace.
+    T_world_right = np.eye(4)
+    T_world_right[:3, 3] = [1.2, 0, 0]
+    dual = DualArmModel(
+        six_dof_articulated(),
+        six_dof_articulated(),
+        T_world_left=np.eye(4),
+        T_world_right=T_world_right,
+    )
 
-    # Object positions (in arm1's base frame)
-    pick_pos = np.array([0.6, 0.0, 0.3])
-    place_pos = np.array([0.6, 0.3, 0.3])
+    # Bar object grasped on its +/-x faces; each tool points into the object.
+    T_obj = np.eye(4)
+    T_obj[:3, 3] = [0.6, 0.0, 0.45]
+    constraint = ClosedChainConstraint(
+        T_obj_grip_left=frame_with_z_axis([-0.15, 0, 0], [1, 0, 0]),
+        T_obj_grip_right=frame_with_z_axis([+0.15, 0, 0], [-1, 0, 0]),
+    )
+    controller = MasterSlaveController(dual, constraint)
 
-    poses = compute_grasp_poses(pick_pos, place_pos)
-    print("Grasp poses computed:")
-    for name, p in poses.items():
-        print(f"  {name}: {p[:3, 3].round(4)}")
+    # Collision geometry: capsule per link, built from the grasp (home) pose.
+    q_home_L, q_home_R = np.zeros(6), np.zeros(6)
+    checker_L = build_arm_checker(dual.arm_left, q_home_L, "left")
+    checker_R = build_arm_checker(dual.arm_right, q_home_R, "right")
 
-    # Plan arm1 trajectory: home -> pick grasp
-    arm1_waypoints = [np.eye(4), poses["pick_grasp_l"]]
-    arm1_traj = plan_arm_trajectory(arm1, arm1_waypoints, [0, 3.0])
-    print(f"\nArm1 trajectory: {arm1_traj.shape[0]} waypoints")
+    # Transfer: lift -> carry sideways -> place down. Heights stay within
+    # the arms' feasible envelope (a horizontal-tool grasp above ~0.58 m is
+    # unreachable for six_dof_articulated due to wrist-2 limits).
+    segments = [
+        ("lift", np.array([0.0, 0.0, 0.10])),
+        ("carry", np.array([0.0, 0.4, 0.0])),
+        ("place", np.array([0.0, 0.0, -0.10])),
+    ]
 
-    # Plan arm2 trajectory: home -> pick grasp (mirrored)
-    arm2_waypoints = [np.eye(4), poses["pick_grasp_r"]]
-    arm2_traj = plan_arm_trajectory(arm2, arm2_waypoints, [0, 3.0])
-    print(f"Arm2 trajectory: {arm2_traj.shape[0]} waypoints")
+    q_init_L, q_init_R = None, None
+    for name, delta in segments:
+        T_next = T_obj.copy()
+        T_next[:3, 3] += delta
+        result = controller.plan_object_transfer(
+            T_obj,
+            T_next,
+            duration=3.0,
+            dt=0.05,
+            q_start_left=q_init_L,
+            q_start_right=q_init_R,
+        )
+        traj = result.trajectory
+        print(
+            f"[{name:5s}] ik_success={result.ik_success} "
+            f"fails={len(result.ik_fail_indices):3d} "
+            f"max_pos_err={result.max_pos_error:.2e} m "
+            f"max_rot_err={result.max_rot_error:.2e} rad"
+        )
+        assert result.ik_success, f"segment '{name}' has IK failures"
+        assert result.max_pos_error < 5e-3, f"segment '{name}': closed chain drifted"
 
-    # TODO: Synchronize trajectories
-    # Currently each arm plans independently.
-    # Need: temporal alignment so both arms reach grasp simultaneously.
+        T_obj = T_next
+        q_init_L, q_init_R = traj.joint_positions[-1][:6], traj.joint_positions[-1][6:]
+        q_final = traj.joint_positions[-1]
 
-    # TODO: Collision checking during transfer
-    # Need: environment obstacles + arm2 link models
-    # Missing feature: mesh-based collision (FCL integration)
+    # Collision checks at the final (placed) configuration.
+    qL, qR = q_final[:6], q_final[6:]
+    tf_L, tf_R = dual.link_transforms(qL, qR)
+    inter = check_inter_arm_collision(checker_L, tf_L, checker_R, tf_R)
+    self_L = checker_L.check_self_collision(tf_L)
+    self_R = checker_R.check_self_collision(tf_R)
+    print(f"inter-arm collision: {inter.pair if inter is not None else 'none'}")
+    print(f"left self-collision: {self_L.pair if self_L is not None else 'none'}")
+    print(f"right self-collision: {self_R.pair if self_R is not None else 'none'}")
+    assert inter is None, "arms collide at the placed configuration"
+    assert self_L is None and self_R is None, "self-collision at placed configuration"
 
-    # TODO: Closed-chain constraint during transfer
-    # Both arms hold the same object — relative pose must stay constant.
-    # Need: constraint-based IK or null-space projection.
-
-    print("\n[DRAFT] Dual-arm pick-and-place demo")
-    print("Missing features needed for full implementation:")
-    print("  1. Closed-chain constraint solver")
-    print("  2. Master-slave control framework")
-    print("  3. Automatic link geometry from RobotModel")
-    print("  4. Smooth trajectory interpolation between IK waypoints")
-    print("  5. Grasp force distribution model")
+    print("\nDual-arm transfer complete: closed chain held, no collisions.")
 
 
 if __name__ == "__main__":

@@ -107,6 +107,8 @@ class MasterSlaveController:
         T_world_obj_goal: np.ndarray,
         duration: float,
         dt: float = 0.01,
+        q_start_left: np.ndarray | None = None,
+        q_start_right: np.ndarray | None = None,
     ) -> DualArmTrajectoryResult:
         """Plan a rigid-object transfer from start pose to goal pose.
 
@@ -115,6 +117,9 @@ class MasterSlaveController:
             T_world_obj_goal: 4x4 object pose at release (world frame).
             duration: motion duration in seconds (must be > 0).
             dt: sampling step in seconds.
+            q_start_left: optional warm-start config for the left arm's
+                start-pose IK (e.g. the previous segment's final config).
+            q_start_right: optional warm-start config for the right arm.
 
         Returns:
             DualArmTrajectoryResult with the 12-DOF trajectory and diagnostics.
@@ -135,12 +140,13 @@ class MasterSlaveController:
         # Solve the grasp configuration first; if the grasp itself is
         # unreachable there is nothing to plan — return a held 2-sample result.
         T_ee_L0, T_ee_R0 = self.constraint.ee_targets(T_start)
-        q_left, q_right = np.zeros(6), np.zeros(6)
+        q_left = np.zeros(6) if q_start_left is None else np.asarray(q_start_left, dtype=float)
+        q_right = np.zeros(6) if q_start_right is None else np.asarray(q_start_right, dtype=float)
         ok_L, q_left, _, _ = self._ik_in_base_frame(
-            self.dual.arm_left, self.dual.T_world_left, T_ee_L0
+            self.dual.arm_left, self.dual.T_world_left, T_ee_L0, initial_guess=q_left
         )
         ok_R, q_right, _, _ = self._ik_in_base_frame(
-            self.dual.arm_right, self.dual.T_world_right, T_ee_R0
+            self.dual.arm_right, self.dual.T_world_right, T_ee_R0, initial_guess=q_right
         )
         if not (ok_L and ok_R):
             return self._held_result(q_left, q_right, duration, dt, fail_indices=[0])

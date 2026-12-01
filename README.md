@@ -17,6 +17,8 @@
 - Trajectory planning (linear, cubic, quintic, trapezoidal, S-curve, Cartesian, waypoints)
 - Collision detection — sphere, box, capsule, **triangle mesh (GJK + EPA)**
 - RRT* path planning
+- Dual-arm coordination — object-frame master-slave transfer planning
+  (closed-chain constraint, relative-pose validation, cross-arm collision)
 - URDF parser
 - 3D visualization (matplotlib + **meshcat with hardware streaming**)
 - Hardware abstraction layer (simulated + extensible HAL)

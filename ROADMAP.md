@@ -2,7 +2,7 @@
 
 [English](ROADMAP.md) | [中文](docs/zh/ROADMAP.md)
 
-Version: 0.3.0 | Last updated: 2026-05-27
+Version: 0.4.0 | Last updated: 2026-12-01
 
 ## Project Summary
 
@@ -170,10 +170,13 @@ Plan: `docs/plans/pypi-readiness.md`
 | P7 | Actual first publish to PyPI | Must do |
 
 ### Phase 16 — Dual-Arm Coordination Framework
-- [ ] MasterSlaveController class
-- [ ] ClosedChainConstraint for dual-arm object holding
+- [x] MasterSlaveController class (object-frame transfer planning, 2026-12-01)
+- [x] ClosedChainConstraint for dual-arm object holding (2026-12-01)
+- [x] Cross-arm collision checking + DualArmModel world-frame model (2026-12-01)
 - [ ] Real-time communication between robot instances
-- [ ] Constraint-based trajectory optimization
+- [ ] Constraint-based trajectory optimization (velocity-level QP + grasp
+      matrix; parked for the next fork — see
+      docs/plans/2026-12-01-dual-arm-master-slave-design.md)
 
 ### Phase 17 — Advanced Features
 - [ ] Force control (hybrid position-force, impedance)
@@ -240,6 +243,7 @@ HardwareInterface (ABC)
 | Hardware HAL | `src/robot_ik/hardware/` | Done (base + simulated) |
 | ROS2 | `ros2/` | Done (Phase 11) |
 | C++ Extensions | `csrc/` | Done (ik_fast, dynamics_fast) |
+| Dual-Arm | `src/robot_ik/dual_arm/` | Done (master-slave increment) |
 
 ---
 

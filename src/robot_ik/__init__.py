@@ -15,6 +15,7 @@ from robot_ik.dual_arm import (
     DualArmModel,
     DualArmTrajectoryResult,
     MasterSlaveController,
+    check_inter_arm_collision,
 )
 from robot_ik.dynamics import (
     DynamicsSolver,
@@ -73,6 +74,7 @@ __all__ = [
     "ClosedChainConstraint",
     "MasterSlaveController",
     "DualArmTrajectoryResult",
+    "check_inter_arm_collision",
     "DHParam",
     "RobotModel",
     "dh_transform",

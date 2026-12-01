@@ -10,6 +10,7 @@ Author: Danny Zeng
 License: MIT
 """
 
+from robot_ik.dual_arm.collision import check_inter_arm_collision
 from robot_ik.dual_arm.constraint import ClosedChainConstraint
 from robot_ik.dual_arm.controller import DualArmTrajectoryResult, MasterSlaveController
 from robot_ik.dual_arm.model import DualArmModel
@@ -19,4 +20,5 @@ __all__ = [
     "DualArmModel",
     "DualArmTrajectoryResult",
     "MasterSlaveController",
+    "check_inter_arm_collision",
 ]

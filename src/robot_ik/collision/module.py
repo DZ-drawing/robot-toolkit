@@ -351,6 +351,15 @@ class CollisionChecker:
 
         return None
 
+    def check_pair(self, g1, g2) -> CollisionResult:
+        """Check collision between two arbitrary geometries (public dispatch).
+
+        Public wrapper around the three-tier dispatch (primitives fast path,
+        GJK/EPA for meshes) so external modules can test individual pairs,
+        e.g. cross-arm collision checks.
+        """
+        return self._check_geometry_collision(g1, g2)
+
     def _check_geometry_collision(
         self,
         g1,

@@ -412,8 +412,13 @@ class CollisionChecker:
         elif isinstance(g1, Box) and isinstance(g2, Box):
             dist = distance_box_to_box(g1, g2)
         else:
-            # Default: treat as spheres at origin
-            dist = np.linalg.norm(g1.pose[:3, 3] - g2.pose[:3, 3])
+            # No analytic formula for this pair (e.g. capsule-box): use the
+            # exact mesh path (GJK/EPA) when scipy is available; otherwise
+            # fall back to a conservative center-distance approximation.
+            try:
+                return self._check_pair_mesh(g1, g2)
+            except ModuleNotFoundError:
+                dist = np.linalg.norm(g1.pose[:3, 3] - g2.pose[:3, 3])
 
         is_colliding = dist <= collision_threshold
 

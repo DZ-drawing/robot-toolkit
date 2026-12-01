@@ -245,14 +245,22 @@ def _slerp(R_start: np.ndarray, R_end: np.ndarray, t: float) -> np.ndarray:
     if abs(angle) < 1e-10:
         return R_start
 
-    # Axis-angle interpolation
-    axis = np.array(
-        [
-            R_diff[2, 1] - R_diff[1, 2],
-            R_diff[0, 2] - R_diff[2, 0],
-            R_diff[1, 0] - R_diff[0, 1],
-        ]
-    ) / (2 * np.sin(angle))
+    if angle > np.pi - 1e-6:
+        # Antipodal case: axis extraction above divides by 2*sin(angle) ~ 0.
+        # For a 180-degree rotation R = 2 n n^T - I, so (R + I)/2 = n n^T
+        # recovers the axis from its largest diagonal entry. Sign ambiguity
+        # is irrelevant: rotating 180 deg about -n equals rotating about n.
+        M = (R_diff + np.eye(3)) / 2.0
+        i = int(np.argmax(np.diag(M)))
+        axis = M[:, i] / np.linalg.norm(M[:, i])
+    else:
+        axis = np.array(
+            [
+                R_diff[2, 1] - R_diff[1, 2],
+                R_diff[0, 2] - R_diff[2, 0],
+                R_diff[1, 0] - R_diff[0, 1],
+            ]
+        ) / (2 * np.sin(angle))
 
     # Interpolated angle
     angle_t = angle * t

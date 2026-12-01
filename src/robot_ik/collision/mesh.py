@@ -299,28 +299,20 @@ class TriangleMesh:
         perp1 /= np.linalg.norm(perp1)
         perp2 = np.cross(axis_dir, perp1)
 
-        n_rings = max(4, 4 * subdivisions)
+        n_rings = max(2, 2 * subdivisions)
         n_radial = max(6, 6 * subdivisions)
         points: list[np.ndarray] = []
 
+        # A capsule is the convex hull of full-radius cylinder rings over the
+        # segment plus two cap poles extending past the ends by the radius.
+        points.append(p1 - radius * axis_dir)
+        points.append(p2 + radius * axis_dir)
         for i in range(n_rings + 1):
             t = i / n_rings  # 0..1 along axis
             center = p1 + t * axis
-
-            # At the ends, points are on the hemisphere so the radius along
-            # the axis shrinks: r_axis = sqrt(max(0, radius^2 - (t*L)^2))
-            # For t in [0,1], distance from nearest end:
-            d_end = min(t, 1.0 - t) * length
-            r_lat = np.sqrt(max(0.0, radius**2 - d_end**2))
-
-            if r_lat < 1e-12:
-                # Pole point
-                points.append(center.copy())
-            else:
-                for j in range(n_radial):
-                    angle = 2.0 * np.pi * j / n_radial
-                    pt = center + r_lat * (np.cos(angle) * perp1 + np.sin(angle) * perp2)
-                    points.append(pt)
+            for j in range(n_radial):
+                angle = 2.0 * np.pi * j / n_radial
+                points.append(center + radius * (np.cos(angle) * perp1 + np.sin(angle) * perp2))
 
         pts_array = np.array(points, dtype=float)
         return cls.from_convex_hull(pts_array, pose=pose, name=name)

@@ -367,3 +367,29 @@ if __name__ == "__main__":
     test_duration_match()
 
     print("\n=== All 12 tests passed ===")
+
+
+def test_slerp_antipodal_rotation():
+    """SLERP for a 180-degree rotation must stay finite and exact.
+
+    Near angle=pi the axis extraction divides by 2*sin(angle) ~ 0; the
+    antipodal branch must recover the axis from (R + I)/2 = n n^T instead.
+    """
+    from robot_ik.trajectory.module import _slerp
+
+    R_s = np.eye(3)
+    R_e = np.array(
+        [
+            [1.0, 0.0, 0.0],
+            [0.0, -1.0, 0.0],
+            [0.0, 0.0, -1.0],
+        ]
+    )  # 180 deg about x
+
+    R_mid = _slerp(R_s, R_e, 0.5)
+    assert np.all(np.isfinite(R_mid))
+    assert np.isclose(np.linalg.det(R_mid), 1.0)
+    assert np.allclose(R_mid @ R_mid.T, np.eye(3), atol=1e-9)
+
+    assert np.allclose(_slerp(R_s, R_e, 0.0), R_s)
+    assert np.allclose(_slerp(R_s, R_e, 1.0), R_e, atol=1e-9)

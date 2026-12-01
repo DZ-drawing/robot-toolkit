@@ -168,3 +168,23 @@ if __name__ == "__main__":
     test_from_capsule()
 
     print("\n=== All 7 tests passed ===")
+
+
+def test_from_capsule_support_reaches_radius():
+    """Capsule mesh must extend past the segment ends by the radius.
+
+    Latent bug: the ring-radius formula sqrt(r^2 - d_end^2) pinched the hull
+    to zero at the segment ends, producing a lens-shaped mesh bounded within
+    [p1, p2] — GJK then under-estimated capsule extents.
+    """
+    p1 = np.array([0.0, 0.0, 0.0])
+    p2 = np.array([0.1, 0.0, 0.0])
+    radius = 0.05
+    mesh = TriangleMesh.from_capsule(p1, p2, radius=radius, subdivisions=2)
+
+    assert np.isclose(mesh.support(np.array([1.0, 0.0, 0.0]))[0], 0.15)
+    assert np.isclose(mesh.support(np.array([-1.0, 0.0, 0.0]))[0], -0.05)
+    # Radial extent is exact only at ring sample angles; the hull reaches at
+    # least radius*cos(pi/n_radial) between samples (discretized hull).
+    assert mesh.support(np.array([0.0, 1.0, 0.0]))[1] > 0.9 * radius
+    assert mesh.support(np.array([0.0, -1.0, 0.0]))[1] < -0.9 * radius

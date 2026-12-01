@@ -287,3 +287,27 @@ def test_sphere_capsule_distance_honors_capsule_pose():
 
     d = distance_sphere_to_capsule(s, c)
     assert abs(d - (0.5 - 0.05 - 0.05)) < 1e-9
+
+
+def test_check_pair_capsule_box_exact_geometry():
+    """Untabulated primitive pairs (capsule-box) use exact geometry.
+
+    The old fallback 'treat as spheres at origin' gives wrong answers in
+    both directions; check_pair must dispatch these to the exact mesh path.
+    """
+    checker = CollisionChecker()
+    box = Box(size=np.array([0.4, 0.05, 0.05]))  # half-x = 0.2, approx radius ~0.21
+
+    # Penetrating capsule that the sphere approximation calls clear:
+    # 0.26 - (0.2 + 0.05) = +0.01, but the capsule tip reaches x=0.18 < 0.2.
+    cap_near = Capsule(p1=np.array([-0.03, 0, 0]), p2=np.array([0.03, 0, 0]), radius=0.05)
+    cap_near.pose = cap_near.pose.copy()
+    cap_near.pose[:3, 3] = np.array([0.26, 0.0, 0.0])
+    assert checker.check_pair(cap_near, box).is_colliding
+
+    # Off-axis capsule the sphere approximation calls colliding
+    # (0.18 - 0.24 = -0.06) but is geometrically 0.035 m clear.
+    cap_off = Capsule(p1=np.array([-0.03, 0, 0]), p2=np.array([0.03, 0, 0]), radius=0.04)
+    cap_off.pose = cap_off.pose.copy()
+    cap_off.pose[:3, 3] = np.array([0.15, 0.1, 0.0])
+    assert not checker.check_pair(cap_off, box).is_colliding

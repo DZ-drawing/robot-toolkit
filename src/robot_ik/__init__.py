@@ -10,7 +10,12 @@ from robot_ik.collision import (
     CollisionResult,
     Sphere,
 )
-from robot_ik.dual_arm import ClosedChainConstraint, DualArmModel
+from robot_ik.dual_arm import (
+    ClosedChainConstraint,
+    DualArmModel,
+    DualArmTrajectoryResult,
+    MasterSlaveController,
+)
 from robot_ik.dynamics import (
     DynamicsSolver,
     LinkInertia,
@@ -66,6 +71,8 @@ __version__ = "0.4.0"
 __all__ = [
     "DualArmModel",
     "ClosedChainConstraint",
+    "MasterSlaveController",
+    "DualArmTrajectoryResult",
     "DHParam",
     "RobotModel",
     "dh_transform",

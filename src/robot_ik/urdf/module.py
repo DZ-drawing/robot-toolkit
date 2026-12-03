@@ -207,7 +207,8 @@ def urdf_to_dynamics_model(urdf_path: str) -> RobotDynamicsModel:
                 # For zero config (theta=0): COM_DH = COM_urdf - [a, 0, d]
                 # The DH transform from proximal to distal is:
                 #   Rot_z(theta) * Trans_z(d) * Trans_x(a) * Rot_x(alpha)
-                # At theta=0, the distal origin in proximal frame is [a, -d*sin(alpha), d*cos(alpha)]
+                # At theta=0, the distal origin in proximal frame is
+                # [a, -d*sin(alpha), d*cos(alpha)]
                 # Actually: Trans_z(d)*Trans_x(a)*Rot_x(alpha) origin = [a, 0, d] in the
                 # intermediate frame (before Rot_z), and Rot_z doesn't change the origin.
                 # So distal origin in proximal frame = [a, 0, d] at theta=0.
@@ -242,7 +243,6 @@ def urdf_to_dynamics_model(urdf_path: str) -> RobotDynamicsModel:
 
 
 def quick_urdf(urdf_path):
-    # type: (...) -> DynamicsSolver
     from robot_ik.dynamics.solver import DynamicsSolver
 
     return DynamicsSolver(urdf_to_dynamics_model(urdf_path))

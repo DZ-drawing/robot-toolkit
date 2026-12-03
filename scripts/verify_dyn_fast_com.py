@@ -57,10 +57,7 @@ def make_6dof(seed: int = 42) -> tuple[RobotDynamicsModel, np.ndarray]:
     dh_a = np.array([0.1, 0.9, 0.1, 0.0, 0.1, 0.05])
     dh_alpha = np.array([np.pi / 2, 0.0, np.pi / 2, -np.pi / 2, np.pi / 2, 0.0])
     dh_d = np.array([0.4, 0.0, 0.2, 0.3, 0.0, 0.15])
-    links = [
-        LinkInertia(mass=masses[i], com=coms[i], inertia=inertias[i])
-        for i in range(n)
-    ]
+    links = [LinkInertia(mass=masses[i], com=coms[i], inertia=inertias[i]) for i in range(n)]
     model = RobotDynamicsModel(
         dh_a=dh_a,
         dh_alpha=dh_alpha,
@@ -84,10 +81,15 @@ def main() -> int:
         q = np.zeros(1)
         q[0] = theta
         tau_cpp = dyn_fast.inverse_dynamics(
-            dh, q, np.zeros(1), np.zeros(1),
-            np.array([1.0]), np.array([[0.5, 0.0, 0.0]]),
+            dh,
+            q,
+            np.zeros(1),
+            np.zeros(1),
+            np.array([1.0]),
+            np.array([[0.5, 0.0, 0.0]]),
             np.array([np.eye(3) * 0.1]).reshape(1, 9),
-            np.zeros(1), np.array([-9.81, 0.0, 0.0]),
+            np.zeros(1),
+            np.array([-9.81, 0.0, 0.0]),
         )
         expected = 1.0 * 9.81 * 0.5 * np.sin(theta)
         if abs(abs(tau_cpp[0]) - expected) > 0.02:
@@ -108,10 +110,13 @@ def main() -> int:
         qdd = rng.uniform(-5.0, 5.0, 6)
         tau_py = solver.inverse_dynamics(q, qd, qdd)
         tau_cpp = dyn_fast.inverse_dynamics(
-            dh, q, qd, qdd,
-            np.array([l.mass for l in model.links]),
-            np.array([l.com for l in model.links]),
-            np.array([l.inertia for l in model.links]).reshape(6, 9),
+            dh,
+            q,
+            qd,
+            qdd,
+            np.array([link.mass for link in model.links]),
+            np.array([link.com for link in model.links]),
+            np.array([link.inertia for link in model.links]).reshape(6, 9),
             model.joint_damping,
             model.gravity,
         )

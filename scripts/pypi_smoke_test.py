@@ -32,7 +32,7 @@ T = model.forward_kinematics(q)
 print("FK endpoint:", np.round(T[:3, 3], 4))
 
 # --- IK via FastIKSolver (C++ damped-LS with Python fallback) ---
-from robot_ik.ik.fast_wrapper import FastIKSolver
+from robot_ik.ik.fast_wrapper import FastIKSolver  # noqa: E402
 
 dh = np.array([[p.a, p.alpha, p.d, p.theta] for p in model.dh_params])
 limits = np.array([[-2.9, 2.9]] * 6)

@@ -6,6 +6,7 @@ with a simulated implementation for testing and development.
 """
 
 from abc import ABC, abstractmethod
+from typing import Any
 
 import numpy as np
 
@@ -54,7 +55,7 @@ class HardwareInterface(ABC):
         """Emergency stop - halt all motion immediately"""
         pass
 
-    def get_info(self) -> dict[str, any]:
+    def get_info(self) -> dict[str, Any]:
         """Get hardware information (optional)
 
         Returns:
@@ -134,7 +135,7 @@ class SimulatedHardware(HardwareInterface):
         """Reset stopped state (for testing)"""
         self.stopped = False
 
-    def get_info(self) -> dict[str, any]:
+    def get_info(self) -> dict[str, Any]:
         """Get hardware information
 
         Returns:
@@ -189,7 +190,7 @@ class HardwareRegistry:
         """
         if protocol not in cls._interfaces:
             available = list(cls._interfaces.keys())
-            raise ValueError(f"Unknown hardware protocol: {protocol}. " f"Available: {available}")
+            raise ValueError(f"Unknown hardware protocol: {protocol}. Available: {available}")
 
         interface_class = cls._interfaces[protocol]
         return interface_class(**kwargs)

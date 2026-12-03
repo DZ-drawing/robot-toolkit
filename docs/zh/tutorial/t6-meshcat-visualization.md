@@ -101,10 +101,10 @@ vis.set_robot(robot, color=[0.2, 0.8, 0.3, 1.0])  # 绿色
 vis.update_joints(np.zeros(6))
 
 # 向前伸展
-vis.update_joints(np.array([0.0, np.pi/6, 0.0, 0.0, np.pi/4, 0.0]))
+vis.update_joints(np.array([0.0, np.pi / 6, 0.0, 0.0, np.pi / 4, 0.0]))
 
 # 抬起肘部
-vis.update_joints(np.array([0.0, np.pi/3, -np.pi/4, 0.0, np.pi/6, 0.0]))
+vis.update_joints(np.array([0.0, np.pi / 3, -np.pi / 4, 0.0, np.pi / 6, 0.0]))
 ```
 
 ### 验证
@@ -127,12 +127,11 @@ import time
 from robot_ik import joint_cubic_interpolation
 
 q_start = np.array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
-q_end   = np.array([0.5, np.pi/4, -np.pi/6, 0.0, np.pi/3, 0.0])
+q_end = np.array([0.5, np.pi / 4, -np.pi / 6, 0.0, np.pi / 3, 0.0])
 
 traj = joint_cubic_interpolation(q_start, q_end, duration=3.0, dt=0.02)
 
-print(f"轨迹：{len(traj.time_points)} 个路点，"
-      f"{traj.duration:.1f}s")
+print(f"轨迹：{len(traj.time_points)} 个路点，{traj.duration:.1f}s")
 
 # 实时动画
 for i, t in enumerate(traj.time_points):
@@ -145,10 +144,10 @@ for i, t in enumerate(traj.time_points):
 对于双臂设置，使用具有不同端口和命名空间路径的独立 MeshcatVisualizer 实例：
 
 ```python
-vis_left  = MeshcatVisualizer(port=7000)
+vis_left = MeshcatVisualizer(port=7000)
 vis_right = MeshcatVisualizer(port=7001)
 
-robot_left  = six_dof_articulated()
+robot_left = six_dof_articulated()
 robot_right = six_dof_articulated()
 
 vis_left.set_robot(robot_left)

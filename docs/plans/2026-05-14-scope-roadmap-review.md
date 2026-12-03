@@ -193,16 +193,21 @@ robot_ik/
 # 统一接口
 class HardwareInterface(ABC):
     @abstractmethod
-    def get_joint_positions(self) -> np.ndarray: pass
-    
+    def get_joint_positions(self) -> np.ndarray:
+        pass
+
     @abstractmethod
-    def set_joint_targets(self, q: np.ndarray): pass
-    
+    def set_joint_targets(self, q: np.ndarray):
+        pass
+
     @abstractmethod
-    def get_joint_velocities(self) -> np.ndarray: pass
-    
+    def get_joint_velocities(self) -> np.ndarray:
+        pass
+
     @abstractmethod
-    def stop(self): pass
+    def stop(self):
+        pass
+
 
 # 协议工厂
 hardware = HardwareRegistry.create("simulated", dof=6)

@@ -52,12 +52,14 @@ import numpy as np
 robot = six_dof_articulated()
 
 # Define target pose as 4x4 homogeneous transform
-target = np.array([
-    [0, -1,  0, 0.5],
-    [0,  0, -1, 0.2],
-    [1,  0,  0, 0.4],
-    [0,  0,  0, 1.0],
-])
+target = np.array(
+    [
+        [0, -1, 0, 0.5],
+        [0, 0, -1, 0.2],
+        [1, 0, 0, 0.4],
+        [0, 0, 0, 1.0],
+    ]
+)
 
 # Solve IK
 success, joint_angles, iterations, errors = robot.ik_solve(target)
@@ -65,7 +67,7 @@ print(f"Solved in {iterations} iterations, angles: {joint_angles}")
 
 # Verify
 T = robot.forward_kinematics(joint_angles)
-print(f"Position error: {np.linalg.norm(T[:3,3] - target[:3,3]):.6f} m")
+print(f"Position error: {np.linalg.norm(T[:3, 3] - target[:3, 3]):.6f} m")
 ```
 
 ## Custom Robot
@@ -74,14 +76,17 @@ print(f"Position error: {np.linalg.norm(T[:3,3] - target[:3,3]):.6f} m")
 from robot_ik import RobotModel, DHParam
 import numpy as np
 
-my_robot = RobotModel([
-    DHParam(a=0,   alpha=-np.pi/2, d=0.35, theta=0),
-    DHParam(a=0.6, alpha=0,        d=0,    theta=0),
-    DHParam(a=0.1, alpha=-np.pi/2, d=0,    theta=0),
-    DHParam(a=0,   alpha=np.pi/2,  d=0.4,  theta=0),
-    DHParam(a=0,   alpha=-np.pi/2, d=0,    theta=0),
-    DHParam(a=0,   alpha=0,        d=0.08, theta=0),
-], joint_limits=[(-3.14, 3.14)] * 6)
+my_robot = RobotModel(
+    [
+        DHParam(a=0, alpha=-np.pi / 2, d=0.35, theta=0),
+        DHParam(a=0.6, alpha=0, d=0, theta=0),
+        DHParam(a=0.1, alpha=-np.pi / 2, d=0, theta=0),
+        DHParam(a=0, alpha=np.pi / 2, d=0.4, theta=0),
+        DHParam(a=0, alpha=-np.pi / 2, d=0, theta=0),
+        DHParam(a=0, alpha=0, d=0.08, theta=0),
+    ],
+    joint_limits=[(-3.14, 3.14)] * 6,
+)
 ```
 
 ## Performance

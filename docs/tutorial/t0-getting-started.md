@@ -34,9 +34,9 @@ from robot_ik.ik_solver import six_dof_articulated
 # Build the model
 robot = six_dof_articulated()
 
-print(type(robot))   # <class 'robot_ik.ik_solver.RobotModel'>
-print(robot.dh_params)       # list of 6 DHParam objects
-print(robot.joint_limits)    # [(min, max), ...] in radians
+print(type(robot))  # <class 'robot_ik.ik_solver.RobotModel'>
+print(robot.dh_params)  # list of 6 DHParam objects
+print(robot.joint_limits)  # [(min, max), ...] in radians
 ```
 
 ---
@@ -73,10 +73,10 @@ target[:3, 3] = [0.3, 0.4, 0.6]  # desired xyz position
 # Run IK
 success, q_sol, iterations, errors = robot.ik_solve(
     target_pose=target,
-    initial_guess=None,        # defaults to all zeros
+    initial_guess=None,  # defaults to all zeros
     max_iterations=200,
-    position_tolerance=1e-4,    # meters
-    orientation_tolerance=1e-3, # radians
+    position_tolerance=1e-4,  # meters
+    orientation_tolerance=1e-3,  # radians
     damping=0.1,
 )
 

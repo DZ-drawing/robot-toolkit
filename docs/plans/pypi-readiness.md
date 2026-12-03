@@ -93,11 +93,11 @@ requires-python = ">=3.10"
 
 Change:
 ```python
-python_requires=">=3.8",
+python_requires = (">=3.8",)
 ```
 To:
 ```python
-python_requires=">=3.10",
+python_requires = (">=3.10",)
 ```
 
 **Step 3: Verify**

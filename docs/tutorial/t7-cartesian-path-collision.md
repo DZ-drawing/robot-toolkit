@@ -43,12 +43,12 @@ from robot_ik import six_dof_articulated, cartesian_straight_line
 robot = six_dof_articulated()
 
 # Starting configuration
-q_start = np.array([0.0, np.pi/6, 0.0, 0.0, np.pi/4, 0.0])
+q_start = np.array([0.0, np.pi / 6, 0.0, 0.0, np.pi / 4, 0.0])
 
 # Verify the starting end-effector pose
 T_start = robot.forward_kinematics(q_start)
 print("Start pose (translation):")
-print(f"  x={T_start[0,3]:.3f}, y={T_start[1,3]:.3f}, z={T_start[2,3]:.3f}")
+print(f"  x={T_start[0, 3]:.3f}, y={T_start[1, 3]:.3f}, z={T_start[2, 3]:.3f}")
 
 # Define target pose (shifted 0.15m in x, 0.1m in z)
 T_target = T_start.copy()
@@ -56,7 +56,7 @@ T_target[0, 3] += 0.15  # move forward in x
 T_target[2, 3] += 0.10  # move up in z
 
 print("Target pose (translation):")
-print(f"  x={T_target[0,3]:.3f}, y={T_target[1,3]:.3f}, z={T_target[2,3]:.3f}")
+print(f"  x={T_target[0, 3]:.3f}, y={T_target[1, 3]:.3f}, z={T_target[2, 3]:.3f}")
 
 # Generate trajectory (3 seconds, 50 Hz)
 traj = cartesian_straight_line(
@@ -114,10 +114,16 @@ ee_positions = np.array(ee_positions)
 
 fig = plt.figure(figsize=(8, 6))
 ax = fig.add_subplot(111, projection="3d")
-ax.plot(ee_positions[:, 0], ee_positions[:, 1], ee_positions[:, 2],
-        "b.-", linewidth=1.5, label="EE path")
-ax.scatter(*ee_positions[0],  color="green", s=100, label="Start")
-ax.scatter(*ee_positions[-1], color="red",   s=100, label="End")
+ax.plot(
+    ee_positions[:, 0],
+    ee_positions[:, 1],
+    ee_positions[:, 2],
+    "b.-",
+    linewidth=1.5,
+    label="EE path",
+)
+ax.scatter(*ee_positions[0], color="green", s=100, label="Start")
+ax.scatter(*ee_positions[-1], color="red", s=100, label="End")
 ax.set_xlabel("X (m)")
 ax.set_ylabel("Y (m)")
 ax.set_zlabel("Z (m)")
@@ -172,24 +178,28 @@ Add static obstacles in the world frame using `add_obstacle`:
 # Table surface (a box below the robot)
 table = Box(
     size=np.array([0.8, 0.8, 0.05]),
-    pose=np.array([
-        [1, 0, 0, 0.0],
-        [0, 1, 0, 0.0],
-        [0, 0, 1, -0.35],
-        [0, 0, 0, 1],
-    ]),
+    pose=np.array(
+        [
+            [1, 0, 0, 0.0],
+            [0, 1, 0, 0.0],
+            [0, 0, 1, -0.35],
+            [0, 0, 0, 1],
+        ]
+    ),
 )
 checker.add_obstacle(table)
 
 # Vertical pillar (obstacle in the workspace)
 pillar = Box(
     size=np.array([0.08, 0.08, 0.6]),
-    pose=np.array([
-        [1, 0, 0, 0.45],
-        [0, 1, 0, 0.0],
-        [0, 0, 1, -0.1],
-        [0, 0, 0, 1],
-    ]),
+    pose=np.array(
+        [
+            [1, 0, 0, 0.45],
+            [0, 1, 0, 0.0],
+            [0, 0, 1, -0.1],
+            [0, 0, 0, 1],
+        ]
+    ),
 )
 checker.add_obstacle(pillar)
 
@@ -219,9 +229,7 @@ def check_waypoint(q, checker, robot, ignore_adjacent=True):
         link_transforms[f"link{i}"] = transforms[i + 1]
 
     # Self-collision check
-    self_result = checker.check_self_collision(
-        link_transforms, ignore_adjacent=ignore_adjacent
-    )
+    self_result = checker.check_self_collision(link_transforms, ignore_adjacent=ignore_adjacent)
 
     # Environment collision check
     env_result = checker.check_environment_collision(link_transforms)
@@ -275,9 +283,11 @@ for i in range(len(traj.time_points)):
         print(f"{i:>8d}  {t:>6.2f}s  {status:>12}  {detail}")
 
 print()
-print(f"Summary: {safe_count} safe, "
-      f"{self_col_count} self-collisions, "
-      f"{env_col_count} environment collisions")
+print(
+    f"Summary: {safe_count} safe, "
+    f"{self_col_count} self-collisions, "
+    f"{env_col_count} environment collisions"
+)
 print(f"Total waypoints: {len(traj.time_points)}")
 ```
 
@@ -372,11 +382,17 @@ def min_clearance(q, checker, robot):
 
     return min_dist
 
+
 # Check clearance at a few waypoints
 print("Clearance analysis:")
 safety_margin = 0.02  # 2 cm
-for idx in [0, len(traj.time_points)//4, len(traj.time_points)//2,
-            3*len(traj.time_points)//4, -1]:
+for idx in [
+    0,
+    len(traj.time_points) // 4,
+    len(traj.time_points) // 2,
+    3 * len(traj.time_points) // 4,
+    -1,
+]:
     q = traj.joint_positions[idx]
     d = min_clearance(q, checker, robot)
     t = traj.time_points[idx]
@@ -392,8 +408,8 @@ complete workflow:
 ```python
 from robot_ik import cartesian_straight_line
 
-def plan_safe_cartesian_path(robot, checker, q_start, T_target,
-                              duration=3.0, dt=0.02):
+
+def plan_safe_cartesian_path(robot, checker, q_start, T_target, duration=3.0, dt=0.02):
     """Generate Cartesian path and validate against collisions.
 
     Returns:
@@ -408,8 +424,7 @@ def plan_safe_cartesian_path(robot, checker, q_start, T_target,
             collision_indices.append(i)
 
     if len(collision_indices) > 0:
-        print(f"WARNING: {len(collision_indices)}/{len(traj.time_points)} "
-              f"waypoints in collision")
+        print(f"WARNING: {len(collision_indices)}/{len(traj.time_points)} waypoints in collision")
     else:
         print(f"Path validated: all {len(traj.time_points)} waypoints safe")
 
@@ -417,9 +432,7 @@ def plan_safe_cartesian_path(robot, checker, q_start, T_target,
 
 
 # Plan the path
-traj, collisions = plan_safe_cartesian_path(
-    robot, checker, q_start, T_target, duration=3.0
-)
+traj, collisions = plan_safe_cartesian_path(robot, checker, q_start, T_target, duration=3.0)
 
 # If collisions found, you could:
 # 1. Re-plan with a different target pose

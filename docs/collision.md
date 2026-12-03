@@ -211,11 +211,14 @@ checker = CollisionChecker()
 
 # Add link geometries (primitives)
 checker.add_link_geometry("link1", Sphere(radius=0.05))
-checker.add_link_geometry("link2", Capsule(
-    p1=np.array([0, 0, 0]),
-    p2=np.array([0, 0, 0.3]),
-    radius=0.04,
-))
+checker.add_link_geometry(
+    "link2",
+    Capsule(
+        p1=np.array([0, 0, 0]),
+        p2=np.array([0, 0, 0.3]),
+        radius=0.04,
+    ),
+)
 
 # Add an environment obstacle (mesh)
 obstacle = TriangleMesh.from_box([2.0, 2.0, 0.1])

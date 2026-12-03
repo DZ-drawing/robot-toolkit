@@ -43,6 +43,7 @@ pip install .
 
 ```python
 from robot_ik import HAS_IK_FAST, HAS_DYN_FAST
+
 print(f"C++ IK:  {HAS_IK_FAST}")
 print(f"C++ Dyn: {HAS_DYN_FAST}")
 ```

@@ -44,9 +44,11 @@ print(f"阻尼：         {model.joint_damping}")
 print()
 
 for i, link in enumerate(model.links):
-    print(f"连杆 {i}：质量={link.mass:.1f} kg，"
-          f"质心={link.com.round(3)}，"
-          f"I_diag={np.diag(link.inertia).round(4)}")
+    print(
+        f"连杆 {i}：质量={link.mass:.1f} kg，"
+        f"质心={link.com.round(3)}，"
+        f"I_diag={np.diag(link.inertia).round(4)}"
+    )
 ```
 
 每个 `LinkInertia` 有三个字段：
@@ -118,7 +120,7 @@ tau_coriolis = inverse_dynamics(q, qd, 0) - gravity_torque(q)
 
 ```python
 # 关节 1 快速旋转
-q = np.array([0.0, np.pi/4, 0, 0, 0, 0])
+q = np.array([0.0, np.pi / 4, 0, 0, 0, 0])
 qd = np.array([3.0, 0, 0, 0, 0, 0])  # 关节 1 以 3 rad/s 旋转
 
 c_tau = solver.coriolis_torque(q, qd)
@@ -127,8 +129,7 @@ g_tau = solver.gravity_torque(q)
 print(f"科里奥利力矩（关节1 以 3 rad/s 旋转）：{c_tau.round(4)} Nm")
 print(f"重力力矩（相同配置）：              {g_tau.round(4)} Nm")
 print()
-print("注意：来自关节 1 的离心耦合会加载关节 2-6，"
-      "即使只有关节 1 在运动。")
+print("注意：来自关节 1 的离心耦合会加载关节 2-6，即使只有关节 1 在运动。")
 ```
 
 ## 步骤 5：关节空间惯量矩阵
@@ -140,7 +141,7 @@ print("注意：来自关节 1 的离心耦合会加载关节 2-6，"
 H_home = solver.inertia_matrix(np.zeros(6))
 
 # 手臂伸展时的惯量
-q_extended = np.array([0.0, np.pi/2, 0, 0, 0, 0])
+q_extended = np.array([0.0, np.pi / 2, 0, 0, 0, 0])
 H_extended = solver.inertia_matrix(q_extended)
 
 print("H(q) 归零位：")
@@ -181,7 +182,7 @@ H(q) * qdd = tau - C(q, qd) - G(q)
 这使用复合刚体算法计算 `H(q)`，牛顿-欧拉算法计算偏置力。
 
 ```python
-q = np.array([0.0, np.pi/4, 0, 0, 0, 0])
+q = np.array([0.0, np.pi / 4, 0, 0, 0, 0])
 qd = np.zeros(6)
 tau = np.array([5.0, 0, 0, 0, 0, 0])  # 在关节 1 施加 5 Nm
 

@@ -65,9 +65,7 @@ def build_collision_model(base_offset: np.ndarray = np.zeros(3)):
     # 在 z = 0 处添加一个类似桌子的长方体障碍物
     obstacle_pose = np.eye(4)
     obstacle_pose[:3, 3] = np.array([0.4, 0.0, -0.05])
-    checker.add_obstacle(
-        Box(size=np.array([0.8, 0.8, 0.1]), pose=obstacle_pose)
-    )
+    checker.add_obstacle(Box(size=np.array([0.8, 0.8, 0.1]), pose=obstacle_pose))
 
     return checker, link_names
 
@@ -133,20 +131,21 @@ def main() -> None:
             )
             if sc is not None:
                 collision_count += 1
-                print(f"  自碰撞 q=[{q[0]:+.2f}, {q[1]:+.2f}, ...]  "
-                      f"配对={sc.pair}  距离={sc.distance:.4f}")
+                print(
+                    f"  自碰撞 q=[{q[0]:+.2f}, {q[1]:+.2f}, ...]  "
+                    f"配对={sc.pair}  距离={sc.distance:.4f}"
+                )
 
             # 环境碰撞检测
-            ec: CollisionResult | None = checker.check_environment_collision(
-                transforms
-            )
+            ec: CollisionResult | None = checker.check_environment_collision(transforms)
             if ec is not None:
-                print(f"  环境碰撞 q=[{q[0]:+.2f}, {q[1]:+.2f}, ...]  "
-                      f"连杆={ec.pair[0]}  距离={ec.distance:.4f}")
+                print(
+                    f"  环境碰撞 q=[{q[0]:+.2f}, {q[1]:+.2f}, ...]  "
+                    f"连杆={ec.pair[0]}  距离={ec.distance:.4f}"
+                )
 
     total = n_steps * n_steps
-    print(f"\n检查了 {total} 个配置，"
-          f"发现 {collision_count} 次自碰撞。")
+    print(f"\n检查了 {total} 个配置，发现 {collision_count} 次自碰撞。")
 
 
 if __name__ == "__main__":

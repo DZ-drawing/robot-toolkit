@@ -55,9 +55,7 @@ def build_checker_with_obstacles() -> CollisionChecker:
     # Add a static box obstacle between the arms
     obs_pose = np.eye(4)
     obs_pose[:3, 3] = np.array([0.75, 0.0, 0.3])  # centred between arms
-    checker.add_obstacle(
-        Box(size=np.array([0.2, 0.4, 0.2]), pose=obs_pose)
-    )
+    checker.add_obstacle(Box(size=np.array([0.2, 0.4, 0.2]), pose=obs_pose))
 
     return checker
 
@@ -68,14 +66,16 @@ def main() -> None:
     checker = build_checker_with_obstacles()
 
     # Joint limits as (6, 2) array for the RRT* planner
-    joint_limits = np.array([
-        [-np.pi, np.pi],
-        [-np.pi / 2, np.pi / 2],
-        [-3 * np.pi / 4, 3 * np.pi / 4],
-        [-np.pi, np.pi],
-        [-np.pi / 2, np.pi / 2],
-        [-np.pi, np.pi],
-    ])
+    joint_limits = np.array(
+        [
+            [-np.pi, np.pi],
+            [-np.pi / 2, np.pi / 2],
+            [-3 * np.pi / 4, 3 * np.pi / 4],
+            [-np.pi, np.pi],
+            [-np.pi / 2, np.pi / 2],
+            [-np.pi, np.pi],
+        ]
+    )
 
     # -- Plan arm 1 -------------------------------------------------------
     planner1 = RRTStar(
@@ -93,9 +93,11 @@ def main() -> None:
 
     result1 = planner1.plan(start1, goal1)
     if result1.success:
-        print(f"Arm 1 path found: {result1.path.shape[0]} waypoints, "
-              f"cost={result1.cost:.2f}, time={result1.planning_time:.3f}s, "
-              f"nodes={result1.nodes_explored}")
+        print(
+            f"Arm 1 path found: {result1.path.shape[0]} waypoints, "
+            f"cost={result1.cost:.2f}, time={result1.planning_time:.3f}s, "
+            f"nodes={result1.nodes_explored}"
+        )
     else:
         print(f"Arm 1 planning failed: {result1.message}")
         return
@@ -133,9 +135,11 @@ def main() -> None:
 
     result2 = planner2.plan(start2, goal2)
     if result2.success:
-        print(f"Arm 2 path found: {result2.path.shape[0]} waypoints, "
-              f"cost={result2.cost:.2f}, time={result2.planning_time:.3f}s, "
-              f"nodes={result2.nodes_explored}")
+        print(
+            f"Arm 2 path found: {result2.path.shape[0]} waypoints, "
+            f"cost={result2.cost:.2f}, time={result2.planning_time:.3f}s, "
+            f"nodes={result2.nodes_explored}"
+        )
     else:
         print(f"Arm 2 planning failed: {result2.message}")
 
@@ -143,9 +147,11 @@ def main() -> None:
     print(f"\nSummary:")
     print(f"  Arm 1: start {start1} -> goal {goal1}")
     print(f"  Arm 2: start {start2} -> goal {goal2}")
-    print(f"  Total path waypoints: "
-          f"{result1.path.shape[0]} + {result2.path.shape[0]} = "
-          f"{result1.path.shape[0] + result2.path.shape[0]}")
+    print(
+        f"  Total path waypoints: "
+        f"{result1.path.shape[0]} + {result2.path.shape[0]} = "
+        f"{result1.path.shape[0] + result2.path.shape[0]}"
+    )
 
 
 if __name__ == "__main__":

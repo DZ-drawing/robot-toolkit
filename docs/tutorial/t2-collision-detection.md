@@ -69,9 +69,7 @@ def build_collision_model(base_offset: np.ndarray = np.zeros(3)):
     # Add a table-like box obstacle at z = 0
     obstacle_pose = np.eye(4)
     obstacle_pose[:3, 3] = np.array([0.4, 0.0, -0.05])
-    checker.add_obstacle(
-        Box(size=np.array([0.8, 0.8, 0.1]), pose=obstacle_pose)
-    )
+    checker.add_obstacle(Box(size=np.array([0.8, 0.8, 0.1]), pose=obstacle_pose))
 
     return checker, link_names
 
@@ -138,20 +136,21 @@ def main() -> None:
             )
             if sc is not None:
                 collision_count += 1
-                print(f"  Self-collision at q=[{q[0]:+.2f}, {q[1]:+.2f}, ...]  "
-                      f"pair={sc.pair}  dist={sc.distance:.4f}")
+                print(
+                    f"  Self-collision at q=[{q[0]:+.2f}, {q[1]:+.2f}, ...]  "
+                    f"pair={sc.pair}  dist={sc.distance:.4f}"
+                )
 
             # Environment collision check
-            ec: CollisionResult | None = checker.check_environment_collision(
-                transforms
-            )
+            ec: CollisionResult | None = checker.check_environment_collision(transforms)
             if ec is not None:
-                print(f"  Env collision at q=[{q[0]:+.2f}, {q[1]:+.2f}, ...]  "
-                      f"link={ec.pair[0]}  dist={ec.distance:.4f}")
+                print(
+                    f"  Env collision at q=[{q[0]:+.2f}, {q[1]:+.2f}, ...]  "
+                    f"link={ec.pair[0]}  dist={ec.distance:.4f}"
+                )
 
     total = n_steps * n_steps
-    print(f"\nChecked {total} configurations, "
-          f"found {collision_count} self-collisions.")
+    print(f"\nChecked {total} configurations, found {collision_count} self-collisions.")
 
 
 if __name__ == "__main__":

@@ -33,9 +33,9 @@ from robot_ik.ik_solver import six_dof_articulated
 # 构建模型
 robot = six_dof_articulated()
 
-print(type(robot))   # <class 'robot_ik.ik_solver.RobotModel'>
-print(robot.dh_params)       # 6 个 DHParam 对象的列表
-print(robot.joint_limits)    # [(min, max), ...]，单位为弧度
+print(type(robot))  # <class 'robot_ik.ik_solver.RobotModel'>
+print(robot.dh_params)  # 6 个 DHParam 对象的列表
+print(robot.joint_limits)  # [(min, max), ...]，单位为弧度
 ```
 
 ---
@@ -70,10 +70,10 @@ target[:3, 3] = [0.3, 0.4, 0.6]  # 期望的 xyz 位置
 # 运行 IK
 success, q_sol, iterations, errors = robot.ik_solve(
     target_pose=target,
-    initial_guess=None,        # 默认全零
+    initial_guess=None,  # 默认全零
     max_iterations=200,
-    position_tolerance=1e-4,    # 米
-    orientation_tolerance=1e-3, # 弧度
+    position_tolerance=1e-4,  # 米
+    orientation_tolerance=1e-3,  # 弧度
     damping=0.1,
 )
 

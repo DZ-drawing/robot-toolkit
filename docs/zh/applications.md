@@ -15,14 +15,16 @@ from robot_ik import RobotModel, DHParam
 import numpy as np
 
 # 输入设计参数
-robot = RobotModel([
-    DHParam(a=0.35, alpha=-np.pi/2, d=0.2,  theta=0),
-    DHParam(a=0.6,  alpha=0,        d=0,    theta=0),
-    DHParam(a=0.15, alpha=-np.pi/2, d=0,    theta=0),
-    DHParam(a=0,    alpha=np.pi/2,  d=0.5,  theta=0),
-    DHParam(a=0,    alpha=-np.pi/2, d=0,    theta=0),
-    DHParam(a=0,    alpha=0,        d=0.08, theta=0),
-])
+robot = RobotModel(
+    [
+        DHParam(a=0.35, alpha=-np.pi / 2, d=0.2, theta=0),
+        DHParam(a=0.6, alpha=0, d=0, theta=0),
+        DHParam(a=0.15, alpha=-np.pi / 2, d=0, theta=0),
+        DHParam(a=0, alpha=np.pi / 2, d=0.5, theta=0),
+        DHParam(a=0, alpha=-np.pi / 2, d=0, theta=0),
+        DHParam(a=0, alpha=0, d=0.08, theta=0),
+    ]
+)
 
 # 检查工作空间：遍历关节空间采样
 reachable_points = []
@@ -75,6 +77,7 @@ tau = solver.inverse_dynamics(q, qd, qdd)
 
 Kp = np.diag([100, 100, 100, 50, 50, 20])
 Kd = np.diag([20, 20, 20, 10, 10, 5])
+
 
 def computed_torque_control(q, qd, q_desired, qd_desired, qdd_desired):
     solver = DynamicsSolver(model)

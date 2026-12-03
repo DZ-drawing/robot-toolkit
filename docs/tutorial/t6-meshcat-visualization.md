@@ -108,10 +108,10 @@ and frame transform in the 3D scene:
 vis.update_joints(np.zeros(6))
 
 # Reach forward
-vis.update_joints(np.array([0.0, np.pi/6, 0.0, 0.0, np.pi/4, 0.0]))
+vis.update_joints(np.array([0.0, np.pi / 6, 0.0, 0.0, np.pi / 4, 0.0]))
 
 # Raised elbow
-vis.update_joints(np.array([0.0, np.pi/3, -np.pi/4, 0.0, np.pi/6, 0.0]))
+vis.update_joints(np.array([0.0, np.pi / 3, -np.pi / 4, 0.0, np.pi / 6, 0.0]))
 ```
 
 ### Validation
@@ -134,12 +134,11 @@ import time
 from robot_ik import joint_cubic_interpolation
 
 q_start = np.array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
-q_end   = np.array([0.5, np.pi/4, -np.pi/6, 0.0, np.pi/3, 0.0])
+q_end = np.array([0.5, np.pi / 4, -np.pi / 6, 0.0, np.pi / 3, 0.0])
 
 traj = joint_cubic_interpolation(q_start, q_end, duration=3.0, dt=0.02)
 
-print(f"Trajectory: {len(traj.time_points)} waypoints, "
-      f"{traj.duration:.1f}s")
+print(f"Trajectory: {len(traj.time_points)} waypoints, {traj.duration:.1f}s")
 
 # Animate in real time
 for i, t in enumerate(traj.time_points):
@@ -153,10 +152,10 @@ For dual-arm setups, use separate MeshcatVisualizer instances with
 different ports and namespace paths:
 
 ```python
-vis_left  = MeshcatVisualizer(port=7000)
+vis_left = MeshcatVisualizer(port=7000)
 vis_right = MeshcatVisualizer(port=7001)
 
-robot_left  = six_dof_articulated()
+robot_left = six_dof_articulated()
 robot_right = six_dof_articulated()
 
 vis_left.set_robot(robot_left)

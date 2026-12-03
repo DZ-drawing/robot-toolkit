@@ -41,10 +41,7 @@ def sample_workspace(robot, n_samples: int = 5000, seed: int = 42) -> np.ndarray
 
     for i in range(n_samples):
         # Random angles within the robot's joint limits
-        q = np.array([
-            rng.uniform(lo, hi)
-            for lo, hi in robot.joint_limits
-        ])
+        q = np.array([rng.uniform(lo, hi) for lo, hi in robot.joint_limits])
         T = robot.forward_kinematics(q)
         points[i] = T[:3, 3]
 
@@ -77,7 +74,7 @@ def estimate_overlap_volume(
         vox_b.add(tuple(np.floor(p / resolution).astype(int)))
 
     overlap_voxels = vox_a & vox_b
-    voxel_volume = resolution ** 3
+    voxel_volume = resolution**3
 
     return {
         "volume": len(overlap_voxels) * voxel_volume,
@@ -107,15 +104,15 @@ def main() -> None:
     # Apply the base offset to arm2's workspace points
     ws2 = ws2_raw + arm2_base_offset
 
-    print(f"Arm 1 workspace: {n} samples, "
-          f"X range [{ws1[:, 0].min():.2f}, {ws1[:, 0].max():.2f}] m")
-    print(f"Arm 2 workspace: {n} samples, "
-          f"X range [{ws2[:, 0].min():.2f}, {ws2[:, 0].max():.2f}] m")
+    print(f"Arm 1 workspace: {n} samples, X range [{ws1[:, 0].min():.2f}, {ws1[:, 0].max():.2f}] m")
+    print(f"Arm 2 workspace: {n} samples, X range [{ws2[:, 0].min():.2f}, {ws2[:, 0].max():.2f}] m")
 
     # -- Compute overlap ---------------------------------------------------
     overlap = estimate_overlap_volume(ws1, ws2)
-    print(f"\nShared workspace volume: {overlap['volume']:.4f} m^3  "
-          f"({overlap['overlap_count']} voxels @ {overlap['voxel_resolution']} m)")
+    print(
+        f"\nShared workspace volume: {overlap['volume']:.4f} m^3  "
+        f"({overlap['overlap_count']} voxels @ {overlap['voxel_resolution']} m)"
+    )
 
     return ws1, ws2, overlap
 

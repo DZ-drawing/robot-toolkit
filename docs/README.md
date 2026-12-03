@@ -39,8 +39,8 @@ from robot_ik import RobotModel, DHParam, dh_transform
 from robot_ik import six_dof_articulated, spherical_wrist_6dof
 
 robot = six_dof_articulated()
-T = robot.forward_kinematics(q)               # 4x4 齐次变换
-J = robot.compute_jacobian(q)                  # 6x6 雅可比矩阵
+T = robot.forward_kinematics(q)  # 4x4 齐次变换
+J = robot.compute_jacobian(q)  # 6x6 雅可比矩阵
 success, q_sol, iters, errs = robot.ik_solve(T)  # IK 求解
 
 # 动力学
@@ -48,14 +48,15 @@ from robot_ik import DynamicsSolver, RobotDynamicsModel, LinkInertia
 from robot_ik import six_dof_articulated_dyn
 
 solver = DynamicsSolver(six_dof_articulated_dyn())
-tau = solver.inverse_dynamics(q, qd, qdd)      # 逆动力学 (RNEA)
-tau_g = solver.gravity_torque(q)                # 重力力矩
-tau_c = solver.coriolis_torque(q, qd)           # 科里奥利力矩
-H = solver.inertia_matrix(q)                    # 惯性矩阵
-qdd = solver.forward_dynamics(q, qd, tau)       # 正动力学 (CRBA)
+tau = solver.inverse_dynamics(q, qd, qdd)  # 逆动力学 (RNEA)
+tau_g = solver.gravity_torque(q)  # 重力力矩
+tau_c = solver.coriolis_torque(q, qd)  # 科里奥利力矩
+H = solver.inertia_matrix(q)  # 惯性矩阵
+qdd = solver.forward_dynamics(q, qd, tau)  # 正动力学 (CRBA)
 
 # URDF
 from robot_ik import urdf_to_dynamics_model, quick_urdf
+
 solver = quick_urdf("robot.urdf")
 
 # 可视化

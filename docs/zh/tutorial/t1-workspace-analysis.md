@@ -38,10 +38,7 @@ def sample_workspace(robot, n_samples: int = 5000, seed: int = 42) -> np.ndarray
 
     for i in range(n_samples):
         # 在机器人关节限位内的随机角度
-        q = np.array([
-            rng.uniform(lo, hi)
-            for lo, hi in robot.joint_limits
-        ])
+        q = np.array([rng.uniform(lo, hi) for lo, hi in robot.joint_limits])
         T = robot.forward_kinematics(q)
         points[i] = T[:3, 3]
 
@@ -74,7 +71,7 @@ def estimate_overlap_volume(
         vox_b.add(tuple(np.floor(p / resolution).astype(int)))
 
     overlap_voxels = vox_a & vox_b
-    voxel_volume = resolution ** 3
+    voxel_volume = resolution**3
 
     return {
         "volume": len(overlap_voxels) * voxel_volume,
@@ -104,15 +101,15 @@ def main() -> None:
     # 将基座偏移应用到 arm2 的工作空间点
     ws2 = ws2_raw + arm2_base_offset
 
-    print(f"臂 1 工作空间：{n} 个采样点，"
-          f"X 范围 [{ws1[:, 0].min():.2f}, {ws1[:, 0].max():.2f}] m")
-    print(f"臂 2 工作空间：{n} 个采样点，"
-          f"X 范围 [{ws2[:, 0].min():.2f}, {ws2[:, 0].max():.2f}] m")
+    print(f"臂 1 工作空间：{n} 个采样点，X 范围 [{ws1[:, 0].min():.2f}, {ws1[:, 0].max():.2f}] m")
+    print(f"臂 2 工作空间：{n} 个采样点，X 范围 [{ws2[:, 0].min():.2f}, {ws2[:, 0].max():.2f}] m")
 
     # -- 计算重叠量 ---------------------------------------------------
     overlap = estimate_overlap_volume(ws1, ws2)
-    print(f"\n共享工作空间体积：{overlap['volume']:.4f} m^3  "
-          f"({overlap['overlap_count']} 个体素 @ {overlap['voxel_resolution']} m)")
+    print(
+        f"\n共享工作空间体积：{overlap['volume']:.4f} m^3  "
+        f"({overlap['overlap_count']} 个体素 @ {overlap['voxel_resolution']} m)"
+    )
 
     return ws1, ws2, overlap
 

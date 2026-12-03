@@ -189,7 +189,11 @@ print(f"接触点:   {contact}")
 
 ```python
 from robot_ik.collision import (
-    CollisionChecker, Sphere, Capsule, Box, TriangleMesh,
+    CollisionChecker,
+    Sphere,
+    Capsule,
+    Box,
+    TriangleMesh,
 )
 ```
 
@@ -211,11 +215,14 @@ checker = CollisionChecker()
 
 # 添加连杆几何体（基本体）
 checker.add_link_geometry("link1", Sphere(radius=0.05))
-checker.add_link_geometry("link2", Capsule(
-    p1=np.array([0, 0, 0]),
-    p2=np.array([0, 0, 0.3]),
-    radius=0.04,
-))
+checker.add_link_geometry(
+    "link2",
+    Capsule(
+        p1=np.array([0, 0, 0]),
+        p2=np.array([0, 0, 0.3]),
+        radius=0.04,
+    ),
+)
 
 # 添加环境障碍物（网格）
 obstacle = TriangleMesh.from_box([2.0, 2.0, 0.1])

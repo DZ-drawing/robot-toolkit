@@ -22,10 +22,10 @@ The bug was in `robot_ik/robot_dyn.py` - COM position calculation included link 
 
 ```python
 # WRONG:
-com_b = Ts[i+1][:3, :3] @ self.model.links[i].com + Ts[i+1][:3, 3]
+com_b = Ts[i + 1][:3, :3] @ self.model.links[i].com + Ts[i + 1][:3, 3]
 
 # CORRECT:
-com_b = Ts[i+1][:3, :3] @ self.model.links[i].com
+com_b = Ts[i + 1][:3, :3] @ self.model.links[i].com
 ```
 
 **Why**: COM should be in link's rotated coordinate frame, NOT offset by link origin position.

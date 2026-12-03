@@ -116,7 +116,7 @@ class MeshcatVisualizer:
 ```python
 def _create_robot_mesh(self, robot):
     """程序化生成机器人 3D 模型
-    
+
     使用简单几何体:
     - 基座: Box (宽x高x深)
     - 连杆 1-6: Cylinder (长度, 半径)
@@ -124,27 +124,21 @@ def _create_robot_mesh(self, robot):
     - 末端执行器: Triad (坐标系)
     """
     import meshcat.geometry as mg
-    
+
     # 基座
     self.vis["base"].set_object(mg.Box([0.1, 0.1, 0.1]))
-    
+
     # 连杆和关节
     for i in range(6):
         # 连杆
-        length = robot.link_lengths[i] if hasattr(robot, 'link_lengths') else 0.5
-        self.vis[f"link{i}"].set_object(
-            mg.Cylinder(length, 0.05)
-        )
-        
+        length = robot.link_lengths[i] if hasattr(robot, "link_lengths") else 0.5
+        self.vis[f"link{i}"].set_object(mg.Cylinder(length, 0.05))
+
         # 关节
-        self.vis[f"joint{i}"].set_object(
-            mg.Sphere(0.06)
-        )
-        
+        self.vis[f"joint{i}"].set_object(mg.Sphere(0.06))
+
         # 坐标系
-        self.vis[f"frame{i}"].set_object(
-            mg.Triad()
-        )
+        self.vis[f"frame{i}"].set_object(mg.Triad())
 ```
 
 **扩展点**: 未来可添加 `load_meshes(path)` 加载真实 STL/OBJ 模型
@@ -203,46 +197,47 @@ def start_jupyter(self):
 ```python
 def start_realtime_stream(self, hardware, freq=30):
     """启动实时监控流（后台线程）
-    
+
     Args:
         hardware: HardwareInterface 实例
         freq: 更新频率（Hz，默认 30）
     """
     if self._streaming:
         raise RuntimeError("实时流已在运行")
-    
+
     self._streaming = True
     self._stop_event = threading.Event()
-    
+
     def update_loop():
         """后台更新循环"""
         while not self._stop_event.is_set():
             try:
                 # 读取关节位置
                 q = hardware.get_joint_positions()
-                
+
                 # 更新可视化
                 self.update_joints(q)
-                
+
             except Exception as e:
                 logger.error(f"实时更新错误: {e}")
                 # 继续运行（不中断流）
-            
+
             # 控制频率
             self._stop_event.wait(1.0 / freq)
-    
+
     # 启动后台线程
     self._stream_thread = threading.Thread(
         target=update_loop,
-        daemon=True  # 主线程退出时自动终止
+        daemon=True,  # 主线程退出时自动终止
     )
     self._stream_thread.start()
+
 
 def stop_realtime_stream(self):
     """停止实时监控流"""
     if not self._streaming:
         return
-    
+
     self._stop_event.set()
     self._stream_thread.join(timeout=5.0)
     self._streaming = False
@@ -322,14 +317,17 @@ vis.start_realtime_stream(hardware, freq=30)
 class MeshcatVisualizer:
     class MeshcatError(Exception):
         """Meshcat 可视化错误"""
+
         pass
-    
+
     class StreamingError(MeshcatError):
         """实时流式更新错误"""
+
         pass
-    
+
     class InitializationError(MeshcatError):
         """初始化错误"""
+
         pass
 ```
 
@@ -348,10 +346,10 @@ class MeshcatVisualizer:
 
 ```python
 VIS_CONFIG = {
-    'default_port': 7000,
-    'default_freq': 30,      # 实时更新频率
-    'timeout': 10.0,         # 连接超时
-    'max_retries': 3,        # 端口冲突重试次数
+    "default_port": 7000,
+    "default_freq": 30,  # 实时更新频率
+    "timeout": 10.0,  # 连接超时
+    "max_retries": 3,  # 端口冲突重试次数
 }
 ```
 
@@ -359,10 +357,10 @@ VIS_CONFIG = {
 
 ```python
 ROBOT_MODEL_CONFIG = {
-    'base_size': [0.1, 0.1, 0.1],
-    'link_radius': 0.05,
-    'joint_radius': 0.06,
-    'default_color': [0.3, 0.6, 0.9, 1.0],  # RGBA
+    "base_size": [0.1, 0.1, 0.1],
+    "link_radius": 0.05,
+    "joint_radius": 0.06,
+    "default_color": [0.3, 0.6, 0.9, 1.0],  # RGBA
 }
 ```
 
@@ -387,65 +385,71 @@ import numpy as np
 from robot_ik.visualize_meshcat import MeshcatVisualizer
 from robot_ik import six_dof_articulated
 
+
 def test_visualizer_initialization():
     """测试可视化器初始化"""
     vis = MeshcatVisualizer(port=7001)
     assert vis.vis is not None
     assert not vis._streaming
 
+
 def test_set_robot():
     """测试设置机器人模型"""
     vis = MeshcatVisualizer(port=7002)
     robot = six_dof_articulated()
     vis.set_robot(robot)
-    
+
     # 验证 mesh 对象已创建
     assert "base" in dir(vis.vis)
     assert "link0" in dir(vis.vis)
+
 
 def test_update_joints():
     """测试关节更新"""
     vis = MeshcatVisualizer(port=7003)
     robot = six_dof_articulated()
     vis.set_robot(robot)
-    
+
     # 测试零位
     q_zero = np.zeros(6)
     vis.update_joints(q_zero)
-    
+
     # 测试随机位姿
     q_random = np.random.rand(6) * 2 * np.pi - np.pi
     vis.update_joints(q_random)
+
 
 def test_realtime_stream():
     """测试实时流式更新"""
     vis = MeshcatVisualizer(port=7004)
     robot = six_dof_articulated()
     vis.set_robot(robot)
-    
+
     from robot_ik.hardware import SimulatedHardware
+
     hardware = SimulatedHardware(dof=6)
-    
+
     # 启动流
     vis.start_realtime_stream(hardware, freq=30)
     assert vis._streaming
-    
+
     # 运行一小段时间
     time.sleep(0.5)
-    
+
     # 停止流
     vis.stop_realtime_stream()
     assert not vis._streaming
+
 
 def test_concurrent_stream_error():
     """测试并发流式更新错误"""
     vis = MeshcatVisualizer(port=7005)
     robot = six_dof_articulated()
     vis.set_robot(robot)
-    
+
     hardware = SimulatedHardware(dof=6)
     vis.start_realtime_stream(hardware, freq=30)
-    
+
     # 尝试启动第二个流（应该失败）
     with pytest.raises(RuntimeError):
         vis.start_realtime_stream(hardware, freq=30)

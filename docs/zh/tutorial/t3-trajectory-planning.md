@@ -40,8 +40,7 @@ def print_summary(label: str, traj: TrajectoryResult) -> None:
     q = traj.joint_positions
     v = traj.joint_velocities
     print(f"\n{label}：")
-    print(f"  持续时间       : {traj.duration:.2f} s  "
-          f"({len(traj.time_points)} 个采样点)")
+    print(f"  持续时间       : {traj.duration:.2f} s  ({len(traj.time_points)} 个采样点)")
     print(f"  关节范围    : [{q.min():.3f}, {q.max():.3f}] rad")
     print(f"  最大 |速度| : {np.abs(v).max():.3f} rad/s")
     print(f"  起始位置 : {q[0]}")
@@ -64,8 +63,8 @@ def main() -> None:
     # ------------------------------------------------------------------
     # 2. S 曲线速度曲线（加加速度受限，C2 连续）
     # ------------------------------------------------------------------
-    v_max = np.full(dof, 2.0)   # rad/s
-    a_max = np.full(dof, 4.0)   # rad/s^2
+    v_max = np.full(dof, 2.0)  # rad/s
+    a_max = np.full(dof, 4.0)  # rad/s^2
     j_max = np.full(dof, 20.0)  # rad/s^3
 
     traj_scurve = s_curve_profile(
@@ -77,11 +76,11 @@ def main() -> None:
     # 3. 多路点轨迹（每对之间使用五次插值）
     # ------------------------------------------------------------------
     waypoints = [
-        np.array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0]),   # 归零位
-        np.array([0.3, 0.2, -0.5, 0.0, 0.5, 0.0]),   # 接近
-        np.array([0.3, 0.2, -0.3, 0.0, 0.5, 0.0]),   # 抓取
+        np.array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0]),  # 归零位
+        np.array([0.3, 0.2, -0.5, 0.0, 0.5, 0.0]),  # 接近
+        np.array([0.3, 0.2, -0.3, 0.0, 0.5, 0.0]),  # 抓取
         np.array([0.3, -0.2, -0.3, 0.0, 0.5, 0.0]),  # 提升
-        np.array([0.5, -0.3, 0.0, 0.0, 0.2, 0.0]),   # 放置
+        np.array([0.5, -0.3, 0.0, 0.0, 0.2, 0.0]),  # 放置
     ]
     times = [0.0, 1.0, 2.0, 3.5, 5.0]  # 每个路点的到达时间
 
@@ -97,18 +96,14 @@ def main() -> None:
         np.array([0.5, 0.3, 0.3, 0, 0, 0]),
         np.array([0.5, -0.3, 0.3, 0, 0, 0]),
     ]
-    arm2_waypoints = [
-        wp + np.array([0.0, 0.6, 0.0, 0.0, 0.0, 0.0])
-        for wp in arm1_waypoints
-    ]
+    arm2_waypoints = [wp + np.array([0.0, 0.6, 0.0, 0.0, 0.0, 0.0]) for wp in arm1_waypoints]
     times_dual = [0.0, 2.0, 4.0]
 
     traj_arm1 = waypoint_trajectory(arm1_waypoints, times_dual, method="cubic", dt=dt)
     traj_arm2 = waypoint_trajectory(arm2_waypoints, times_dual, method="cubic", dt=dt)
 
     # 验证时间同步
-    assert len(traj_arm1.time_points) == len(traj_arm2.time_points), \
-        "轨迹必须具有相同数量的采样点"
+    assert len(traj_arm1.time_points) == len(traj_arm2.time_points), "轨迹必须具有相同数量的采样点"
     max_time_error = np.max(np.abs(traj_arm1.time_points - traj_arm2.time_points))
     assert max_time_error < 1e-9, f"时间不匹配：{max_time_error}"
 

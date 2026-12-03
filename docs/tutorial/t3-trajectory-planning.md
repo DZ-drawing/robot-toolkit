@@ -44,8 +44,7 @@ def print_summary(label: str, traj: TrajectoryResult) -> None:
     q = traj.joint_positions
     v = traj.joint_velocities
     print(f"\n{label}:")
-    print(f"  Duration       : {traj.duration:.2f} s  "
-          f"({len(traj.time_points)} samples)")
+    print(f"  Duration       : {traj.duration:.2f} s  ({len(traj.time_points)} samples)")
     print(f"  Joint range    : [{q.min():.3f}, {q.max():.3f}] rad")
     print(f"  Max |velocity| : {np.abs(v).max():.3f} rad/s")
     print(f"  Start position : {q[0]}")
@@ -68,8 +67,8 @@ def main() -> None:
     # ------------------------------------------------------------------
     # 2. S-curve profile (jerk-limited, C2 continuous)
     # ------------------------------------------------------------------
-    v_max = np.full(dof, 2.0)   # rad/s
-    a_max = np.full(dof, 4.0)   # rad/s^2
+    v_max = np.full(dof, 2.0)  # rad/s
+    a_max = np.full(dof, 4.0)  # rad/s^2
     j_max = np.full(dof, 20.0)  # rad/s^3
 
     traj_scurve = s_curve_profile(
@@ -81,11 +80,11 @@ def main() -> None:
     # 3. Multi-waypoint trajectory (quintic between each pair)
     # ------------------------------------------------------------------
     waypoints = [
-        np.array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0]),   # home
-        np.array([0.3, 0.2, -0.5, 0.0, 0.5, 0.0]),   # approach
-        np.array([0.3, 0.2, -0.3, 0.0, 0.5, 0.0]),   # grasp
+        np.array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0]),  # home
+        np.array([0.3, 0.2, -0.5, 0.0, 0.5, 0.0]),  # approach
+        np.array([0.3, 0.2, -0.3, 0.0, 0.5, 0.0]),  # grasp
         np.array([0.3, -0.2, -0.3, 0.0, 0.5, 0.0]),  # lift
-        np.array([0.5, -0.3, 0.0, 0.0, 0.2, 0.0]),   # place
+        np.array([0.5, -0.3, 0.0, 0.0, 0.2, 0.0]),  # place
     ]
     times = [0.0, 1.0, 2.0, 3.5, 5.0]  # arrival time at each waypoint
 
@@ -101,18 +100,16 @@ def main() -> None:
         np.array([0.5, 0.3, 0.3, 0, 0, 0]),
         np.array([0.5, -0.3, 0.3, 0, 0, 0]),
     ]
-    arm2_waypoints = [
-        wp + np.array([0.0, 0.6, 0.0, 0.0, 0.0, 0.0])
-        for wp in arm1_waypoints
-    ]
+    arm2_waypoints = [wp + np.array([0.0, 0.6, 0.0, 0.0, 0.0, 0.0]) for wp in arm1_waypoints]
     times_dual = [0.0, 2.0, 4.0]
 
     traj_arm1 = waypoint_trajectory(arm1_waypoints, times_dual, method="cubic", dt=dt)
     traj_arm2 = waypoint_trajectory(arm2_waypoints, times_dual, method="cubic", dt=dt)
 
     # Verify time synchronisation
-    assert len(traj_arm1.time_points) == len(traj_arm2.time_points), \
+    assert len(traj_arm1.time_points) == len(traj_arm2.time_points), (
         "Trajectories must have the same number of samples"
+    )
     max_time_error = np.max(np.abs(traj_arm1.time_points - traj_arm2.time_points))
     assert max_time_error < 1e-9, f"Time mismatch: {max_time_error}"
 

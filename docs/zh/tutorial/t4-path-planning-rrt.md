@@ -50,9 +50,7 @@ def build_checker_with_obstacles() -> CollisionChecker:
     # 在两个臂之间添加静态长方体障碍物
     obs_pose = np.eye(4)
     obs_pose[:3, 3] = np.array([0.75, 0.0, 0.3])  # 位于两个臂之间
-    checker.add_obstacle(
-        Box(size=np.array([0.2, 0.4, 0.2]), pose=obs_pose)
-    )
+    checker.add_obstacle(Box(size=np.array([0.2, 0.4, 0.2]), pose=obs_pose))
 
     return checker
 
@@ -63,14 +61,16 @@ def main() -> None:
     checker = build_checker_with_obstacles()
 
     # 关节限位作为 (6, 2) 数组供 RRT* 规划器使用
-    joint_limits = np.array([
-        [-np.pi, np.pi],
-        [-np.pi / 2, np.pi / 2],
-        [-3 * np.pi / 4, 3 * np.pi / 4],
-        [-np.pi, np.pi],
-        [-np.pi / 2, np.pi / 2],
-        [-np.pi, np.pi],
-    ])
+    joint_limits = np.array(
+        [
+            [-np.pi, np.pi],
+            [-np.pi / 2, np.pi / 2],
+            [-3 * np.pi / 4, 3 * np.pi / 4],
+            [-np.pi, np.pi],
+            [-np.pi / 2, np.pi / 2],
+            [-np.pi, np.pi],
+        ]
+    )
 
     # -- 规划臂 1 -------------------------------------------------------
     planner1 = RRTStar(
@@ -88,9 +88,11 @@ def main() -> None:
 
     result1 = planner1.plan(start1, goal1)
     if result1.success:
-        print(f"臂 1 路径已找到：{result1.path.shape[0]} 个路点，"
-              f"代价={result1.cost:.2f}，时间={result1.planning_time:.3f}s，"
-              f"节点数={result1.nodes_explored}")
+        print(
+            f"臂 1 路径已找到：{result1.path.shape[0]} 个路点，"
+            f"代价={result1.cost:.2f}，时间={result1.planning_time:.3f}s，"
+            f"节点数={result1.nodes_explored}"
+        )
     else:
         print(f"臂 1 规划失败：{result1.message}")
         return
@@ -128,9 +130,11 @@ def main() -> None:
 
     result2 = planner2.plan(start2, goal2)
     if result2.success:
-        print(f"臂 2 路径已找到：{result2.path.shape[0]} 个路点，"
-              f"代价={result2.cost:.2f}，时间={result2.planning_time:.3f}s，"
-              f"节点数={result2.nodes_explored}")
+        print(
+            f"臂 2 路径已找到：{result2.path.shape[0]} 个路点，"
+            f"代价={result2.cost:.2f}，时间={result2.planning_time:.3f}s，"
+            f"节点数={result2.nodes_explored}"
+        )
     else:
         print(f"臂 2 规划失败：{result2.message}")
 
@@ -138,9 +142,11 @@ def main() -> None:
     print(f"\n摘要：")
     print(f"  臂 1：起始 {start1} -> 目标 {goal1}")
     print(f"  臂 2：起始 {start2} -> 目标 {goal2}")
-    print(f"  路径路点总数："
-          f"{result1.path.shape[0]} + {result2.path.shape[0]} = "
-          f"{result1.path.shape[0] + result2.path.shape[0]}")
+    print(
+        f"  路径路点总数："
+        f"{result1.path.shape[0]} + {result2.path.shape[0]} = "
+        f"{result1.path.shape[0] + result2.path.shape[0]}"
+    )
 
 
 if __name__ == "__main__":

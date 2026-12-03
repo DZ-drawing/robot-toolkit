@@ -37,12 +37,12 @@ from robot_ik import six_dof_articulated, cartesian_straight_line
 robot = six_dof_articulated()
 
 # 起始配置
-q_start = np.array([0.0, np.pi/6, 0.0, 0.0, np.pi/4, 0.0])
+q_start = np.array([0.0, np.pi / 6, 0.0, 0.0, np.pi / 4, 0.0])
 
 # 验证起始末端执行器位姿
 T_start = robot.forward_kinematics(q_start)
 print("起始位姿（平移）：")
-print(f"  x={T_start[0,3]:.3f}, y={T_start[1,3]:.3f}, z={T_start[2,3]:.3f}")
+print(f"  x={T_start[0, 3]:.3f}, y={T_start[1, 3]:.3f}, z={T_start[2, 3]:.3f}")
 
 # 定义目标位姿（x 方向偏移 0.15m，z 方向偏移 0.1m）
 T_target = T_start.copy()
@@ -50,7 +50,7 @@ T_target[0, 3] += 0.15  # 在 x 方向向前移动
 T_target[2, 3] += 0.10  # 在 z 方向向上移动
 
 print("目标位姿（平移）：")
-print(f"  x={T_target[0,3]:.3f}, y={T_target[1,3]:.3f}, z={T_target[2,3]:.3f}")
+print(f"  x={T_target[0, 3]:.3f}, y={T_target[1, 3]:.3f}, z={T_target[2, 3]:.3f}")
 
 # 生成轨迹（3 秒，50 Hz）
 traj = cartesian_straight_line(
@@ -108,10 +108,16 @@ ee_positions = np.array(ee_positions)
 
 fig = plt.figure(figsize=(8, 6))
 ax = fig.add_subplot(111, projection="3d")
-ax.plot(ee_positions[:, 0], ee_positions[:, 1], ee_positions[:, 2],
-        "b.-", linewidth=1.5, label="末端执行器路径")
-ax.scatter(*ee_positions[0],  color="green", s=100, label="起始")
-ax.scatter(*ee_positions[-1], color="red",   s=100, label="终止")
+ax.plot(
+    ee_positions[:, 0],
+    ee_positions[:, 1],
+    ee_positions[:, 2],
+    "b.-",
+    linewidth=1.5,
+    label="末端执行器路径",
+)
+ax.scatter(*ee_positions[0], color="green", s=100, label="起始")
+ax.scatter(*ee_positions[-1], color="red", s=100, label="终止")
 ax.set_xlabel("X (m)")
 ax.set_ylabel("Y (m)")
 ax.set_zlabel("Z (m)")
@@ -165,24 +171,28 @@ for i in range(5):
 # 桌面（机器人下方的一个长方体）
 table = Box(
     size=np.array([0.8, 0.8, 0.05]),
-    pose=np.array([
-        [1, 0, 0, 0.0],
-        [0, 1, 0, 0.0],
-        [0, 0, 1, -0.35],
-        [0, 0, 0, 1],
-    ]),
+    pose=np.array(
+        [
+            [1, 0, 0, 0.0],
+            [0, 1, 0, 0.0],
+            [0, 0, 1, -0.35],
+            [0, 0, 0, 1],
+        ]
+    ),
 )
 checker.add_obstacle(table)
 
 # 竖直柱体（工作空间中的障碍物）
 pillar = Box(
     size=np.array([0.08, 0.08, 0.6]),
-    pose=np.array([
-        [1, 0, 0, 0.45],
-        [0, 1, 0, 0.0],
-        [0, 0, 1, -0.1],
-        [0, 0, 0, 1],
-    ]),
+    pose=np.array(
+        [
+            [1, 0, 0, 0.45],
+            [0, 1, 0, 0.0],
+            [0, 0, 1, -0.1],
+            [0, 0, 0, 1],
+        ]
+    ),
 )
 checker.add_obstacle(pillar)
 
@@ -211,9 +221,7 @@ def check_waypoint(q, checker, robot, ignore_adjacent=True):
         link_transforms[f"link{i}"] = transforms[i + 1]
 
     # 自碰撞检测
-    self_result = checker.check_self_collision(
-        link_transforms, ignore_adjacent=ignore_adjacent
-    )
+    self_result = checker.check_self_collision(link_transforms, ignore_adjacent=ignore_adjacent)
 
     # 环境碰撞检测
     env_result = checker.check_environment_collision(link_transforms)
@@ -267,9 +275,7 @@ for i in range(len(traj.time_points)):
         print(f"{i:>8d}  {t:>6.2f}s  {status:>12}  {detail}")
 
 print()
-print(f"摘要：{safe_count} 个安全，"
-      f"{self_col_count} 次自碰撞，"
-      f"{env_col_count} 次环境碰撞")
+print(f"摘要：{safe_count} 个安全，{self_col_count} 次自碰撞，{env_col_count} 次环境碰撞")
 print(f"总路点数：{len(traj.time_points)}")
 ```
 
@@ -337,7 +343,7 @@ plt.close()
 
 ```python
 # 使用 2cm 安全裕度检查
-#（这需要直接调用 _check_geometry_collision 或
+# （这需要直接调用 _check_geometry_collision 或
 # 在子类中修改 collision_threshold）
 
 # 简单方法：通过检查 CollisionResult 上的 distance 字段
@@ -362,11 +368,17 @@ def min_clearance(q, checker, robot):
 
     return min_dist
 
+
 # 检查几个路点的间隙
 print("间隙分析：")
 safety_margin = 0.02  # 2 cm
-for idx in [0, len(traj.time_points)//4, len(traj.time_points)//2,
-            3*len(traj.time_points)//4, -1]:
+for idx in [
+    0,
+    len(traj.time_points) // 4,
+    len(traj.time_points) // 2,
+    3 * len(traj.time_points) // 4,
+    -1,
+]:
     q = traj.joint_positions[idx]
     d = min_clearance(q, checker, robot)
     t = traj.time_points[idx]
@@ -381,8 +393,8 @@ for idx in [0, len(traj.time_points)//4, len(traj.time_points)//2,
 ```python
 from robot_ik import cartesian_straight_line
 
-def plan_safe_cartesian_path(robot, checker, q_start, T_target,
-                              duration=3.0, dt=0.02):
+
+def plan_safe_cartesian_path(robot, checker, q_start, T_target, duration=3.0, dt=0.02):
     """生成笛卡尔路径并验证碰撞。
 
     返回：
@@ -397,8 +409,7 @@ def plan_safe_cartesian_path(robot, checker, q_start, T_target,
             collision_indices.append(i)
 
     if len(collision_indices) > 0:
-        print(f"警告：{len(collision_indices)}/{len(traj.time_points)} "
-              f"个路点存在碰撞")
+        print(f"警告：{len(collision_indices)}/{len(traj.time_points)} 个路点存在碰撞")
     else:
         print(f"路径已验证：全部 {len(traj.time_points)} 个路点安全")
 
@@ -406,9 +417,7 @@ def plan_safe_cartesian_path(robot, checker, q_start, T_target,
 
 
 # 规划路径
-traj, collisions = plan_safe_cartesian_path(
-    robot, checker, q_start, T_target, duration=3.0
-)
+traj, collisions = plan_safe_cartesian_path(robot, checker, q_start, T_target, duration=3.0)
 
 # 如果发现碰撞，你可以：
 # 1. 使用不同的目标位姿重新规划

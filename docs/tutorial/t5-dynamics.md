@@ -46,9 +46,11 @@ print(f"Damping:         {model.joint_damping}")
 print()
 
 for i, link in enumerate(model.links):
-    print(f"Link {i}: mass={link.mass:.1f} kg, "
-          f"com={link.com.round(3)}, "
-          f"I_diag={np.diag(link.inertia).round(4)}")
+    print(
+        f"Link {i}: mass={link.mass:.1f} kg, "
+        f"com={link.com.round(3)}, "
+        f"I_diag={np.diag(link.inertia).round(4)}"
+    )
 ```
 
 Each `LinkInertia` has three fields:
@@ -127,7 +129,7 @@ tau_coriolis = inverse_dynamics(q, qd, 0) - gravity_torque(q)
 
 ```python
 # Fast rotation on joint 1
-q = np.array([0.0, np.pi/4, 0, 0, 0, 0])
+q = np.array([0.0, np.pi / 4, 0, 0, 0, 0])
 qd = np.array([3.0, 0, 0, 0, 0, 0])  # 3 rad/s on joint 1
 
 c_tau = solver.coriolis_torque(q, qd)
@@ -136,8 +138,9 @@ g_tau = solver.gravity_torque(q)
 print(f"Coriolis torques (q1 spinning at 3 rad/s): {c_tau.round(4)} Nm")
 print(f"Gravity torques (same config):              {g_tau.round(4)} Nm")
 print()
-print("Notice: centrifugal coupling from joint 1 "
-      "loads joints 2-6 even though only joint 1 is moving.")
+print(
+    "Notice: centrifugal coupling from joint 1 loads joints 2-6 even though only joint 1 is moving."
+)
 ```
 
 ## Step 5: Joint-Space Inertia Matrix
@@ -151,7 +154,7 @@ joint; off-diagonal entries show coupling between joints.
 H_home = solver.inertia_matrix(np.zeros(6))
 
 # Inertia with arm extended
-q_extended = np.array([0.0, np.pi/2, 0, 0, 0, 0])
+q_extended = np.array([0.0, np.pi / 2, 0, 0, 0, 0])
 H_extended = solver.inertia_matrix(q_extended)
 
 print("H(q) at home pose:")
@@ -198,7 +201,7 @@ This uses the composite rigid body algorithm for `H(q)` and Newton-Euler for
 the bias forces.
 
 ```python
-q = np.array([0.0, np.pi/4, 0, 0, 0, 0])
+q = np.array([0.0, np.pi / 4, 0, 0, 0, 0])
 qd = np.zeros(6)
 tau = np.array([5.0, 0, 0, 0, 0, 0])  # Apply 5 Nm on joint 1
 

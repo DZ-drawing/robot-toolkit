@@ -28,7 +28,7 @@ Actual COM (computed): [1.299, 0.75, 0] m
 In `robot_dyn.py`, the COM position is computed as:
 
 ```python
-com_b = Ts[i+1][:3, :3] @ self.model.links[i].com + Ts[i+1][:3, 3]
+com_b = Ts[i + 1][:3, :3] @ self.model.links[i].com + Ts[i + 1][:3, 3]
 ```
 
 Where:
@@ -66,10 +66,10 @@ Actual:   1.0 * 9.81 * 0.75 = 7.36 Nm (3x error!)
 
 ```python
 # OLD (WRONG):
-com_b = Ts[i+1][:3, :3] @ self.model.links[i].com + Ts[i+1][:3, 3]
+com_b = Ts[i + 1][:3, :3] @ self.model.links[i].com + Ts[i + 1][:3, 3]
 
 # NEW (CORRECT):
-com_b = Ts[i+1][:3, :3] @ self.model.links[i].com
+com_b = Ts[i + 1][:3, :3] @ self.model.links[i].com
 ```
 
 **Why**: COM should be in the link's coordinate frame, not offset by link origin.
@@ -79,7 +79,7 @@ com_b = Ts[i+1][:3, :3] @ self.model.links[i].com
 Keep the code but change COM definition:
 ```python
 # COM is defined as offset from link origin
-links=[LinkInertia(com=np.array([0.0, 0.0, 0.0]))]  # At joint
+links = [LinkInertia(com=np.array([0.0, 0.0, 0.0]))]  # At joint
 ```
 
 This is **not recommended** because it breaks the standard DH convention.

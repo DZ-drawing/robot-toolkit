@@ -16,14 +16,14 @@ def test_linear_boundary_conditions():
     traj = joint_linear_interpolation(q_start, q_end, duration, dt=0.01)
 
     # Check start position
-    assert np.allclose(
-        traj.joint_positions[0], q_start, atol=1e-6
-    ), f"Start pos mismatch: {traj.joint_positions[0]} vs {q_start}"
+    assert np.allclose(traj.joint_positions[0], q_start, atol=1e-6), (
+        f"Start pos mismatch: {traj.joint_positions[0]} vs {q_start}"
+    )
 
     # Check end position
-    assert np.allclose(
-        traj.joint_positions[-1], q_end, atol=1e-6
-    ), f"End pos mismatch: {traj.joint_positions[-1]} vs {q_end}"
+    assert np.allclose(traj.joint_positions[-1], q_end, atol=1e-6), (
+        f"End pos mismatch: {traj.joint_positions[-1]} vs {q_end}"
+    )
 
     # Check duration
     assert abs(traj.duration - duration) < 0.01, f"Duration mismatch: {traj.duration} vs {duration}"
@@ -47,12 +47,12 @@ def test_cubic_boundary_conditions():
     assert np.allclose(traj.joint_positions[-1], q_end, atol=1e-6)
 
     # Check zero velocity at boundaries
-    assert np.allclose(
-        traj.joint_velocities[0], 0.0, atol=1e-3
-    ), f"Start velocity not zero: {traj.joint_velocities[0]}"
-    assert np.allclose(
-        traj.joint_velocities[-1], 0.0, atol=1e-3
-    ), f"End velocity not zero: {traj.joint_velocities[-1]}"
+    assert np.allclose(traj.joint_velocities[0], 0.0, atol=1e-3), (
+        f"Start velocity not zero: {traj.joint_velocities[0]}"
+    )
+    assert np.allclose(traj.joint_velocities[-1], 0.0, atol=1e-3), (
+        f"End velocity not zero: {traj.joint_velocities[-1]}"
+    )
 
     print("  [PASS] test_cubic_boundary_conditions")
 
@@ -76,12 +76,12 @@ def test_quintic_boundary_conditions():
     assert np.allclose(traj.joint_positions[-1], q_end, atol=1e-6)
 
     # Check custom velocities
-    assert np.allclose(
-        traj.joint_velocities[0], v_start, atol=1e-3
-    ), f"Start velocity mismatch: {traj.joint_velocities[0]} vs {v_start}"
-    assert np.allclose(
-        traj.joint_velocities[-1], v_end, atol=1e-3
-    ), f"End velocity mismatch: {traj.joint_velocities[-1]} vs {v_end}"
+    assert np.allclose(traj.joint_velocities[0], v_start, atol=1e-3), (
+        f"Start velocity mismatch: {traj.joint_velocities[0]} vs {v_start}"
+    )
+    assert np.allclose(traj.joint_velocities[-1], v_end, atol=1e-3), (
+        f"End velocity mismatch: {traj.joint_velocities[-1]} vs {v_end}"
+    )
 
     print("  [PASS] test_quintic_boundary_conditions")
 
@@ -143,9 +143,9 @@ def test_cartesian_straight_line():
         t_frac = traj.time_points[idx] / duration
         p_expected = p_start + t_frac * (target_pose[:3, 3] - p_start)
         deviation = np.linalg.norm(p - p_expected)
-        assert (
-            deviation < 0.001
-        ), f"Deviation {deviation*1000:.2f}mm > 1mm at t={traj.time_points[idx]:.2f}"
+        assert deviation < 0.001, (
+            f"Deviation {deviation * 1000:.2f}mm > 1mm at t={traj.time_points[idx]:.2f}"
+        )
 
     print("  [PASS] test_cartesian_straight_line (max deviation < 1mm)")
 
@@ -218,9 +218,9 @@ def test_s_curve_jerk_continuity():
     # With dt=0.01, continuous acceleration should have small jumps
     # Allow 10% of a_max as maximum discontinuity
     threshold = 0.1 * np.mean(a_max)
-    assert (
-        max_accel_jump < threshold
-    ), f"Acceleration jump {max_accel_jump:.3f} > threshold {threshold:.3f}"
+    assert max_accel_jump < threshold, (
+        f"Acceleration jump {max_accel_jump:.3f} > threshold {threshold:.3f}"
+    )
 
     print(f"  [PASS] test_s_curve_jerk_continuity (max accel jump: {max_accel_jump:.4f})")
 
@@ -271,9 +271,9 @@ def test_waypoint_no_blend():
         # Find index closest to target time
         idx = np.argmin(np.abs(traj.time_points - t_target))
         q_actual = traj.joint_positions[idx]
-        assert np.allclose(
-            q_actual, wp, atol=1e-3
-        ), f"Waypoint {i} mismatch at t={t_target}: {q_actual} vs {wp}"
+        assert np.allclose(q_actual, wp, atol=1e-3), (
+            f"Waypoint {i} mismatch at t={t_target}: {q_actual} vs {wp}"
+        )
 
     print("  [PASS] test_waypoint_no_blend (3 waypoints matched)")
 
@@ -300,9 +300,9 @@ def test_waypoint_with_blend():
     # Note: Current blending implementation is basic; for perfect C1, use quintic without blend
     typical_vel = np.mean(np.abs(traj.joint_velocities))
     threshold = max(0.3, 0.5 * typical_vel)  # Lenient threshold for basic blending
-    assert (
-        max_vel_jump < threshold
-    ), f"Velocity jump {max_vel_jump:.3f} > threshold {threshold:.3f} (not C1 continuous)"
+    assert max_vel_jump < threshold, (
+        f"Velocity jump {max_vel_jump:.3f} > threshold {threshold:.3f} (not C1 continuous)"
+    )
 
     print(f"  [PASS] test_waypoint_with_blend (C1 continuous, max vel jump: {max_vel_jump:.4f})")
 

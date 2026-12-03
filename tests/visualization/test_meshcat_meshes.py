@@ -31,13 +31,7 @@ def make_binary_stl(path: Path, num_triangles: int = 4) -> Path:
 def make_obj(path: Path) -> Path:
     """Write a minimal valid OBJ file (one quad as two triangles)."""
     path.write_text(
-        "# robot-toolkit test obj\n"
-        "v 0 0 0\n"
-        "v 1 0 0\n"
-        "v 1 1 0\n"
-        "v 0 1 0\n"
-        "f 1 2 3\n"
-        "f 1 3 4\n"
+        "# robot-toolkit test obj\nv 0 0 0\nv 1 0 0\nv 1 1 0\nv 0 1 0\nf 1 2 3\nf 1 3 4\n"
     )
     return path
 

@@ -240,9 +240,9 @@ def test_contact_point_approximation():
 
     # Contact point should be roughly midpoint between sphere centers
     expected = np.array([0.075, 0.0, 0.0])
-    assert np.allclose(
-        result.contact_point, expected, atol=0.01
-    ), f"Contact point mismatch: {result.contact_point} vs {expected}"
+    assert np.allclose(result.contact_point, expected, atol=0.01), (
+        f"Contact point mismatch: {result.contact_point} vs {expected}"
+    )
 
     print("  [PASS] test_contact_point_approximation")
 

@@ -1,15 +1,13 @@
 import platform
-from setuptools import Extension, setup
+
 import pybind11
+from setuptools import Extension, setup
 
 # Cross-platform C++ compilation flags
 # MSVC (Windows) and GCC/Clang (Linux/macOS) use different flag syntax
 is_msvc = platform.system() == "Windows"
 
-if is_msvc:
-    compile_args = ["/O2", "/std:c++17", "/EHsc"]
-else:
-    compile_args = ["-O3", "-std=c++17"]
+compile_args = ["/O2", "/std:c++17", "/EHsc"] if is_msvc else ["-O3", "-std=c++17"]
 
 setup(
     ext_modules=[

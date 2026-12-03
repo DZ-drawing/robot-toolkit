@@ -17,10 +17,10 @@ def test_fk_identity():
     T = robot.forward_kinematics(np.zeros(6))
     assert T.shape == (4, 4), f"Expected 4x4, got {T.shape}"
     assert np.allclose(T[3, :], [0, 0, 0, 1]), "Bottom row should be [0,0,0,1]"
-    assert np.allclose(
-        T[:3, :3] @ T[:3, :3].T, np.eye(3), atol=1e-10
-    ), "Rotation should be orthonormal"
-    print(f"  [PASS] test_fk_identity (EE at {T[0,3]:.2f}, {T[1,3]:.2f}, {T[2,3]:.2f})")
+    assert np.allclose(T[:3, :3] @ T[:3, :3].T, np.eye(3), atol=1e-10), (
+        "Rotation should be orthonormal"
+    )
+    print(f"  [PASS] test_fk_identity (EE at {T[0, 3]:.2f}, {T[1, 3]:.2f}, {T[2, 3]:.2f})")
 
 
 def test_ik_roundtrip():
@@ -96,9 +96,9 @@ def test_joint_limits():
         success, q_solved, _, _ = robot.ik_solve(target)
 
         for i, (lo, hi) in enumerate(robot.joint_limits):
-            assert (
-                lo - 1e-10 <= q_solved[i] <= hi + 1e-10
-            ), f"Joint {i}: {q_solved[i]:.2f} outside [{lo}, {hi}]"
+            assert lo - 1e-10 <= q_solved[i] <= hi + 1e-10, (
+                f"Joint {i}: {q_solved[i]:.2f} outside [{lo}, {hi}]"
+            )
     print("  [PASS] test_joint_limits (10 random poses)")
 
 

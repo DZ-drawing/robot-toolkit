@@ -93,7 +93,7 @@ class MeshcatVisualizer:
             logger.info(f"Meshcat visualizer initialized on port {port}")
         except ImportError:
             raise self.InitializationError(
-                "meshcat package not installed. " "Install with: pip install robot-ik[meshcat]"
+                "meshcat package not installed. Install with: pip install robot-ik[meshcat]"
             ) from None
         except Exception as e:
             raise self.InitializationError(f"Meshcat initialization failed: {e}") from e
@@ -175,10 +175,7 @@ class MeshcatVisualizer:
         else:
             self._num_joints = 6  # fallback default
 
-        if color is None:
-            color = self.DEFAULT_COLOR
-        else:
-            color = list(np.asarray(color).flatten())
+        color = self.DEFAULT_COLOR if color is None else list(np.asarray(color).flatten())
 
         try:
             # Base
@@ -246,7 +243,7 @@ class MeshcatVisualizer:
             link_idx = int(link_idx)
             if not 0 <= link_idx < self._num_joints:
                 raise IndexError(
-                    f"Link index {link_idx} out of range for " f"{self._num_joints}-joint robot"
+                    f"Link index {link_idx} out of range for {self._num_joints}-joint robot"
                 )
             s = scale_map.get(link_idx, 1.0)
             geom, s = self._mesh_geometry(path, s)
@@ -394,7 +391,7 @@ class MeshcatVisualizer:
 
             if not hasattr(hardware, "get_joint_positions"):
                 raise self.StreamingError(
-                    "Invalid hardware interface. " "Must have get_joint_positions() method."
+                    "Invalid hardware interface. Must have get_joint_positions() method."
                 )
 
             self._streaming = True

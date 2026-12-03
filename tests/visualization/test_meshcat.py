@@ -54,9 +54,10 @@ class TestLinkTransformUsesRealFK:
         vis.update_joints(q)
 
         _, transforms = robot.forward_kinematics(q, return_all=True)
-        assert np.allclose(
-            vis._last_link_transforms[0], transforms[1], atol=1e-10
-        ), f"Link 0 transform mismatch.\nGot:\n{vis._last_link_transforms[0]}\nExpected:\n{transforms[1]}"
+        assert np.allclose(vis._last_link_transforms[0], transforms[1], atol=1e-10), (
+            f"Link 0 transform mismatch.\nGot:\n{vis._last_link_transforms[0]}\n"
+            f"Expected:\n{transforms[1]}"
+        )
 
     def test_link3_transform_matches_fk_at_random(self):
         """After update_joints at random q, stored link 3 transform should match FK."""
@@ -68,9 +69,10 @@ class TestLinkTransformUsesRealFK:
         vis.update_joints(q)
 
         _, transforms = robot.forward_kinematics(q, return_all=True)
-        assert np.allclose(
-            vis._last_link_transforms[3], transforms[4], atol=1e-10
-        ), f"Link 3 transform mismatch.\nGot:\n{vis._last_link_transforms[3]}\nExpected:\n{transforms[4]}"
+        assert np.allclose(vis._last_link_transforms[3], transforms[4], atol=1e-10), (
+            f"Link 3 transform mismatch.\nGot:\n{vis._last_link_transforms[3]}\n"
+            f"Expected:\n{transforms[4]}"
+        )
 
     def test_link0_at_pi2_is_not_hardcoded(self):
         """Link 0 at q=[pi/2, 0, ...] should produce non-trivial rotation (not identity)."""
@@ -96,9 +98,9 @@ class TestLinkTransformUsesRealFK:
                 [0, 0, 1],
             ]
         )
-        assert not np.allclose(
-            R, Rz_pi2, atol=1e-6
-        ), "Rotation looks like a simple Rz(pi/2) — might be hardcoded"
+        assert not np.allclose(R, Rz_pi2, atol=1e-6), (
+            "Rotation looks like a simple Rz(pi/2) — might be hardcoded"
+        )
 
 
 class TestSetRobot:
@@ -175,9 +177,9 @@ class TestUpdateJoints:
         # Verify each link transform
         for i in range(6):
             link_transform = vis._last_link_transforms[i]
-            assert np.allclose(
-                link_transform, transforms[i + 1], atol=1e-10
-            ), f"Link {i} transform mismatch"
+            assert np.allclose(link_transform, transforms[i + 1], atol=1e-10), (
+                f"Link {i} transform mismatch"
+            )
 
 
 class TestRealtimeStream:

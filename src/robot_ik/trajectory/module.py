@@ -402,7 +402,8 @@ def trapezoidal_velocity_profile(
         dist = distance[i]
 
         # For a given duration, compute the required peak velocity
-        # If we use triangular profile (no cruise): t = 2 * t_acc, d = 2 * 0.5 * a * t_acc^2 = a * t_acc^2
+        # If we use triangular profile (no cruise):
+        #   t = 2 * t_acc, d = 2 * 0.5 * a * t_acc^2 = a * t_acc^2
         # So t_acc = sqrt(d / a), v_peak = a * t_acc = sqrt(d * a)
         # With cruise: v = min(v_max, some_value based on duration)
 

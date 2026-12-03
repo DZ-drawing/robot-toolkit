@@ -107,9 +107,9 @@ def test_rrt_star_collision():
     print(f"  Planning time: {result.planning_time:.2f}s")
 
     # Should find a path around the obstacle
-    assert (
-        result.success or result.nodes_explored >= planner.max_iterations
-    ), "Expected either success or max iterations reached"
+    assert result.success or result.nodes_explored >= planner.max_iterations, (
+        "Expected either success or max iterations reached"
+    )
 
     if result.success:
         # Verify path is collision-free (sample check)

@@ -14,9 +14,10 @@ Missing features:
 """
 
 import numpy as np
-from robot_ik import six_dof_articulated, six_dof_articulated_dyn, RobotModel
 from robot_ik.robot_dyn import DynamicsSolver
-from robot_ik.trajectory import joint_cubic_interpolation, trapezoidal_velocity_profile
+
+from robot_ik import six_dof_articulated, six_dof_articulated_dyn
+from robot_ik.trajectory import joint_cubic_interpolation
 
 
 def simulate_joint_torques(dyn_solver, joint_trajectory, dt=0.01):
@@ -59,11 +60,8 @@ def compute_energy_consumption(tau_total, dq_array, dt):
 
 def gravity_compensation_benchmark(dyn_solver, joint_ranges, n_samples=100):
     """Profile gravity torque across the joint space."""
-    from itertools import product
 
-    samples = np.linspace(
-        joint_ranges[:, 0], joint_ranges[:, 1], n_samples
-    )
+    samples = np.linspace(joint_ranges[:, 0], joint_ranges[:, 1], n_samples)
     max_tau = np.zeros(6)
     mean_tau = np.zeros(6)
 
@@ -97,9 +95,7 @@ def main():
     print(f"Trajectory: {len(traj.joint_positions)} steps, {traj.duration:.2f}s")
 
     # Simulate torques
-    tau_g, tau_c, tau_total = simulate_joint_torques(
-        solver, traj.joint_positions
-    )
+    tau_g, tau_c, tau_total = simulate_joint_torques(solver, traj.joint_positions)
 
     # Compute energy
     dq_array = np.zeros_like(traj.joint_positions)
@@ -112,7 +108,7 @@ def main():
 
     energy, power = compute_energy_consumption(tau_total, dq_array, dt=0.01)
 
-    print(f"\n--- Torque Analysis ---")
+    print("\n--- Torque Analysis ---")
     for j in range(6):
         print(
             f"  Joint {j}: gravity_max={np.max(tau_g[:, j]):7.2f} Nm, "
@@ -122,16 +118,11 @@ def main():
     print(f"  Total energy: {energy:.2f} J")
 
     # Gravity compensation benchmark
-    joint_ranges = np.column_stack([
-        np.full(6, -np.pi), np.full(6, np.pi)
-    ])
+    joint_ranges = np.column_stack([np.full(6, -np.pi), np.full(6, np.pi)])
     max_tau, mean_tau = gravity_compensation_benchmark(solver, joint_ranges, n_samples=50)
-    print(f"\n--- Gravity Compensation Benchmark ---")
+    print("\n--- Gravity Compensation Benchmark ---")
     for j in range(6):
-        print(
-            f"  Joint {j}: max_grav={max_tau[j]:7.2f} Nm, "
-            f"mean_grav={mean_tau[j]:7.2f} Nm"
-        )
+        print(f"  Joint {j}: max_grav={max_tau[j]:7.2f} Nm, mean_grav={mean_tau[j]:7.2f} Nm")
 
     # TODO: Forward dynamics simulation
     # Apply computed torques and simulate resulting motion.

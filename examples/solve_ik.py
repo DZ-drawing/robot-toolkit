@@ -6,6 +6,7 @@ Verifies the solution with forward kinematics.
 """
 
 import numpy as np
+
 from robot_ik import six_dof_articulated
 
 

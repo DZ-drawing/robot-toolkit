@@ -129,10 +129,9 @@ class RRTStar:
                         costs[idx] = new_cost_to_idx
 
                 # Check if reached goal
-                if self._distance(q_new, goal) < self.goal_threshold:
-                    if min_cost < best_cost:
-                        best_cost = min_cost
-                        best_goal_idx = new_idx
+                if self._distance(q_new, goal) < self.goal_threshold and min_cost < best_cost:
+                    best_cost = min_cost
+                    best_goal_idx = new_idx
 
         # Reconstruct path
         planning_time = time.perf_counter() - start_time

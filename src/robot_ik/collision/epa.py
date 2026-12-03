@@ -29,10 +29,7 @@ def _support_minkowski(shape_a, shape_b, direction):
 
     direction = np.asarray(direction, dtype=float)
     norm = np.linalg.norm(direction)
-    if norm < GJK_EPS:
-        direction = np.array([1.0, 0.0, 0.0])
-    else:
-        direction = direction / norm
+    direction = np.array([1.0, 0.0, 0.0]) if norm < GJK_EPS else direction / norm
     pt_a = shape_a.support(direction)
     pt_b = shape_b.support(-direction)
     return pt_a - pt_b, pt_a.copy(), pt_b.copy()

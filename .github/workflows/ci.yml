@@ -113,16 +113,16 @@ jobs:
 
       - name: Install linting tools
         run: |
-          pip install black ruff mypy
+          pip install ruff basedpyright
 
-      - name: Check formatting with black
+      - name: Check formatting with ruff
         run: |
-          black --check src/ tests/
+          ruff format --check src/ tests/
 
       - name: Lint with ruff
         run: |
           ruff check src/ tests/
 
-      - name: Type check with mypy
+      - name: Type check with basedpyright
         run: |
-          mypy src/ --ignore-missing-imports || true
+          basedpyright src/ || true

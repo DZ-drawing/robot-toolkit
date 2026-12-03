@@ -1,40 +1,3 @@
-[tool.black]
-line-length = 100
-target-version = ['py310', 'py311', 'py312']
-include = '\.pyi?$'
-
-[tool.ruff]
-line-length = 100
-target-version = "py310"
-
-[tool.ruff.lint]
-select = [
-    "E",   # pycodestyle errors
-    "W",   # pycodestyle warnings
-    "F",   # pyflakes
-    "I",   # isort
-    "B",   # flake8-bugbear
-    "C4",  # flake8-comprehensions
-    "UP",  # pyupgrade
-]
-ignore = [
-    "E501",  # line too long (handled by black)
-    "B008",  # do not perform function calls in argument defaults
-]
-
-[tool.mypy]
-python_version = "3.10"
-ignore_missing_imports = true
-warn_return_any = true
-warn_unused_configs = true
-disallow_untyped_defs = false  # Allow gradual typing
-
-[tool.pytest.ini_options]
-minversion = "7.0"
-testpaths = ["tests"]
-python_files = ["test_*.py"]
-addopts = "-v --tb=short"
-
 [project]
 name = "robot-ik"
 version = "0.4.0"
@@ -67,7 +30,6 @@ dependencies = [
 viz = ["matplotlib>=3.7.0"]
 meshcat = ["meshcat>=0.3.0"]
 collision = ["scipy>=1.10"]
-dev = ["pytest>=7.0", "pytest-cov", "black", "ruff", "mypy"]
 all = ["robot-ik[viz,meshcat,collision]"]
 
 [project.urls]
@@ -76,6 +38,15 @@ Repository = "https://github.com/DZ-drawing/robot-toolkit"
 Documentation = "https://github.com/DZ-drawing/robot-toolkit/blob/main/README.md"
 Issues = "https://github.com/DZ-drawing/robot-toolkit/issues"
 
+[dependency-groups]
+dev = [
+    "pytest>=7.0",
+    "pytest-cov>=4.1.0",
+    "pytest-xdist>=3.5.0",
+    "ruff>=0.9",
+    "basedpyright>=1.23",
+]
+
 [build-system]
 requires = ["setuptools>=61.0", "wheel", "pybind11>=2.10.0"]
 build-backend = "setuptools.build_meta"
@@ -83,3 +54,38 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+# ──────────────────────────────── ruff ─────────────────────────────────
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "UP", "B", "C4", "SIM"]
+# `N` (pep8-naming) omitted: the codebase uses single-letter math notation
+# (`T` transforms, `R` rotations, `q` joints) per the DH convention throughout.
+ignore = ["B008"]  # function calls in argument defaults (project-wide pattern)
+
+[tool.ruff.format]
+quote-style = "double"
+
+# ───────────────────────────── basedpyright ────────────────────────────
+# Relaxed: catch real type errors without nagging. Tighten by deleting
+# individual report* = "none" lines once the tree is clean.
+
+[tool.basedpyright]
+typeCheckingMode = "basic"
+reportMissingImports = "none"
+reportMissingTypeStubs = "none"
+reportPrivateUsage = "none"
+reportUnknownMemberType = "none"
+reportUnknownArgumentType = "none"
+reportUnknownVariableType = "none"
+
+# ──────────────────────────────── pytest ───────────────────────────────
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-v --tb=short"

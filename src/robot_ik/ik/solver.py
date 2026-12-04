@@ -9,6 +9,7 @@ License: MIT
 """
 
 from dataclasses import dataclass
+from typing import Literal, overload
 
 import numpy as np
 
@@ -56,7 +57,24 @@ class RobotModel:
         self.dh_params = dh_params
         self.joint_limits = joint_limits or [(-np.pi, np.pi)] * 6
 
-    def forward_kinematics(self, joint_angles: np.ndarray, return_all: bool = False):
+    @overload
+    def forward_kinematics(
+        self, joint_angles: np.ndarray, return_all: Literal[False] = False
+    ) -> np.ndarray: ...
+
+    @overload
+    def forward_kinematics(
+        self, joint_angles: np.ndarray, return_all: Literal[True]
+    ) -> tuple[np.ndarray, list[np.ndarray]]: ...
+
+    @overload
+    def forward_kinematics(
+        self, joint_angles: np.ndarray, return_all: bool
+    ) -> np.ndarray | tuple[np.ndarray, list[np.ndarray]]: ...
+
+    def forward_kinematics(
+        self, joint_angles: np.ndarray, return_all: bool = False
+    ) -> np.ndarray | tuple[np.ndarray, list[np.ndarray]]:
         """Compute end-effector pose given joint angles.
 
         Args:
